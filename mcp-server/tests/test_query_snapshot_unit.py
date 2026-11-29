@@ -57,7 +57,9 @@ def test_rejected(sql):
         sq.validate(sql)
 
 
-def test_rejection_never_touches_the_database():
+def test_rejection_never_touches_the_database(monkeypatch):
+    # The parser layer, as it works once the tool is re-enabled (withdrawn 2026-11).
+    monkeypatch.setenv("ACLED_CONTENT_ENABLED", "1")
     r = sq.run("DELETE FROM findings", db_url="postgresql://nobody@127.0.0.1:1/none")
     assert r["error"].startswith("Rejected before reaching the database")
 

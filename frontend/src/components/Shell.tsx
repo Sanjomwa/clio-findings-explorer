@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { getHealth } from "../api/client";
+import { acledContentEnabled } from "../lib/flags";
 import ThemeSwitch from "./ThemeSwitch";
 
 type SnapshotState = { kind: "loading" } | { kind: "ready"; version: string } | { kind: "unavailable" };
@@ -74,11 +75,19 @@ export default function Shell() {
         </div>
       </main>
       <footer className="foot gut">
+        {acledContentEnabled ? (
         <div className="sheet">
           Data: CLIO (Civil Liberties Intelligence Observatory) classifications from ACLED conflict events; OONI
           network measurements; Google Transparency Report government removal requests. All figures come from the
           snapshot committed to the repository.
         </div>
+        ) : (
+          <div className="sheet">
+            CLIO (Civil Liberties Intelligence Observatory). ACLED-derived content and the weekly findings are
+            withdrawn while CLIO&rsquo;s use of ACLED data is reviewed; Google Transparency data is no longer
+            published. Offline while it&rsquo;s rebuilt on network-measurement data only.
+          </div>
+        )}
       </footer>
     </>
   );

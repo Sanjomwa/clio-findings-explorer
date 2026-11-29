@@ -1,5 +1,7 @@
 # Frontend
 
+> **Withdrawn (November 2026).** `src/lib/flags.ts` reads `VITE_ACLED_CONTENT_ENABLED` at build time; it is off unless set to `1`. While it is off, `/`, `/findings` and `/findings/:slug` render `src/components/Withdrawn.tsx` in place of the ledger and the findings, and make no API calls; the footer says the content is withdrawn. The ledger, finding and findings-list tests are skipped with the withdrawal reason; `src/components/Withdrawn.test.tsx` covers the notice. The sections below describe the gated pages.
+
 React 18, TypeScript and Vite. Node 22 (`.nvmrc`). Pages: the ledger (`/`), the register (`/findings`), the finding page (`/findings/:slug`), methodology (`/methodology`) and about (`/about`, including a table of the snapshot's files with the SQL that produced each). Also built: the Vite scaffold, typed API client, design tokens and both themes, and the page shell.
 
 ## Commands

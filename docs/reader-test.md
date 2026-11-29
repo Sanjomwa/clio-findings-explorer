@@ -10,7 +10,7 @@ Not run before submission (25 October 2026). Readers, including course peer revi
 
 ## Protocol (about 2 minutes)
 
-1. Open the live production finding page: <https://cfe-frontend-prod-qf6bvfuxjq-ew.a.run.app/findings/finance-bill-2024>. (The README's production link plus the app's route `/findings/:slug`.)
+[withdrawn]. Open the live production finding page: <https://cfe-frontend-prod-qf6bvfuxjq-ew.a.run.app/findings/finance-bill-2024>. (The README's production link plus the app's route `/findings/:slug`.)
 2. Answer these four questions without help:
    1. Which state did CLIO give this week?
    2. With what confidence?
@@ -21,9 +21,9 @@ Not run before submission (25 October 2026). Readers, including course peer revi
 
 | Question | Expected answer | Source |
 |---|---|---|
-| 1. State | CRISIS | `data/snapshot/regime_weeks.ndjson`, week 2024-06-22 (`primary_regime`); the finding's summary in `content/findings/finance-bill-2024.yaml` says the same |
-| 2. Confidence | HIGH | same row (`confidence_level`) |
-| 3. One thing it does not show | Any one of: the ACLED card is not independent confirmation of the CRISIS label, because ACLED data are the classification's own input; OONI data are evidence neither for nor against the 25 June 2024 internet disruption; Google's figure covers the whole half-year, not this week; the protests, the disruption and the OONI measurements are not shown to be connected, only to fall in the same week | the four caveats in `content/findings/finance-bill-2024.yaml` |
+| [withdrawn]. State | [withdrawn] | `data/snapshot/regime_weeks.ndjson`, week [withdrawn] (`primary_regime`); the finding's summary in `content/findings/finance-bill-2024.yaml` says the same |
+| [withdrawn]. Confidence | [withdrawn] | same row (`confidence_level`) |
+| [withdrawn]. One thing it does not show | Any one of: the ACLED card is not independent confirmation of the [withdrawn] label, because ACLED data are the classification's own input; OONI data are evidence neither for nor against the [withdrawn] internet disruption; Google's figure covers the whole half-year, not this week; the protests, the disruption and the OONI measurements are not shown to be connected, only to fall in the same week | the four caveats in `content/findings/finance-bill-2024.yaml` |
 | 4. How to cite | See below | `frontend/src` |
 
 ### On question 4

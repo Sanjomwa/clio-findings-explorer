@@ -109,11 +109,13 @@ jobs:
         run: uv run --directory backend --with pytest-cov pytest tests/integration -v --cov=app --cov-report=term
       - name: MCP server tests (unit and integration)
         # The integration tests skip silently when the database is unreachable, so a
-        # skip here must fail the step.
+        # skip here must fail the step. Withdrawn 2026-11: skips that carry the withdrawal
+        # reason are expected; any other skip still fails.
         run: |
           set -o pipefail
           uv run --directory mcp-server pytest -v -rs | tee mcp-pytest.log
-          if grep -q SKIPPED mcp-pytest.log; then
+          # if grep -q SKIPPED mcp-pytest.log; then
+          if grep SKIPPED mcp-pytest.log | grep -qv "withdrawn 2026-11"; then
             echo "::error::MCP tests were skipped; the seeded database was not used"
             exit 1
           fi
@@ -200,22 +202,32 @@ jobs:
           exit 1
       - name: Check the API
         run: |
-          curl -fsS localhost:8000/api/health | tee health.json
-          curl -fsS localhost:8000/api/timeline -o timeline.json
+          # Withdrawn 2026-11: the health body is no longer printed to the (public) log, and
+          # /api/timeline must answer 410 while ACLED-derived content is withdrawn.
+          # curl -fsS localhost:8000/api/health | tee health.json
+          curl -fsS localhost:8000/api/health -o health.json
+          # curl -fsS localhost:8000/api/timeline -o timeline.json
+          code="$(curl -sS -o timeline.json -w '%{http_code}' localhost:8000/api/timeline)"
+          [ "$code" = 410 ] || { echo "::error::/api/timeline returned ${code}, expected 410 (withdrawn)"; exit 1; }
           python3 - <<'PY'
           import json
           manifest = json.load(open("data/snapshot/MANIFEST.json"))
           health = json.load(open("health.json"))
           timeline = json.load(open("timeline.json"))
           assert health["snapshot_version"] == manifest["version"], (health["snapshot_version"], manifest["version"])
-          assert len(timeline["weeks"]) == 1523, len(timeline["weeks"])
-          print("ok:", health["snapshot_version"], len(timeline["weeks"]), "weeks")
+          withdrawn = {"regime_weeks", "acled_signal_context", "google_transparency_requests"}
+          assert not withdrawn & set(health["row_counts"]), sorted(health["row_counts"])
+          assert timeline["detail"].startswith("Withdrawn"), timeline
+          # assert len(timeline["weeks"]) ==[withdrawn] len(timeline["weeks"])
+          # print("ok:", health["snapshot_version"], len(timeline["weeks"]), "weeks")
+          print("ok:", health["snapshot_version"], "timeline withdrawn (410)")
           PY
       - name: Check the frontend
         run: |
           curl -fsS localhost:8080/ -o index.html
           grep -q '<div id="root">' index.html
-          curl -fsS localhost:8080/api/health | tee proxied.json
+          # curl -fsS localhost:8080/api/health | tee proxied.json
+          curl -fsS localhost:8080/api/health -o proxied.json
           python3 - <<'PY'
           import json
           manifest = json.load(open("data/snapshot/MANIFEST.json"))
@@ -223,7 +235,8 @@ jobs:
           assert health["snapshot_version"] == manifest["version"], (health["snapshot_version"], manifest["version"])
           print("ok through the proxy:", health["snapshot_version"])
           PY
-          curl -fsS localhost:8080/findings/finance-bill-2024 -o fallback.html
+          # curl -fsS localhost:8080/findings/finance-bill-2024 -o fallback.html
+          curl -fsS localhost:8080/findings/some-finding -o fallback.html
           cmp index.html fallback.html
       - name: Compose logs (on failure)
         if: failure()

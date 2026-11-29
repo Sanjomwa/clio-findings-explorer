@@ -34,6 +34,7 @@ This repository is not CLIO. It has no access to CLIO's repository, pipeline or 
 
 ## Data rules
 
+- **Withdrawn (November 2026).** ACLED-derived data (`regime_weeks`, `acled_signal_context`, the findings, drafts and review logs built on them) is withdrawn while CLIO's use of ACLED data is reviewed, and Google Transparency data is no longer published. No agent may open, query, print, parse or summarise it, or any finding text built on it. That covers files, the database and the MCP tool, which is disabled. `.claude/settings.json` denies Read on those paths and denies `query_snapshot`. `/new-finding` and the `evidence-reviewer` are withdrawn. The flags are in `backend/app/config.py`, `frontend/src/lib/flags.ts` and `mcp-server/snapshot_query.py`; only Sam turns them on. Rule 5 still applies in full. Because the query route is unavailable, agents make no factual claims about the withdrawn data at all, and add no curated content that rests on it.
 - `data/snapshot/` is read-only for the agent. Do not edit, regenerate or "fix" snapshot files. A deny rule in `.claude/settings.json` enforces this for Claude Code's file tools and the shell edits it recognises.
 - `ops/export_snapshot.py` is run by Sam only. You may write and test it against fixtures; you never run it against BigQuery.
 - Nothing flagged synthetic enters the snapshot, the database, the curated content or the UI. The export enforces this strictly: it refuses any source table that carries a synthetic flag column at all (any column whose name ends in `is_synthetic`), whatever its values, and the manifest's synthetic-data audit records the tables checked and the result. CLIO's Lumen-derived signal and its composite pressure score are excluded entirely.
@@ -75,6 +76,7 @@ Commands are added here when they exist and have been run successfully. Do not a
 | Validate the API contract as OpenAPI 3.1 | `uvx openapi-spec-validator --schema 3.1.0 openapi.yaml` |
 | Run the hook tests (git guard and spec-first guard) | `python3 -m unittest discover -s agent-hooks/tests -v` |
 | Run the MCP server tests (integration tests need the seeded db; otherwise skipped) | `uv run --directory mcp-server pytest -v` |
+| Run the MCP server tests while the data is withdrawn (the integration module is skipped with the withdrawal reason; `query_snapshot` refuses every call) | `uv run --directory mcp-server pytest -v -rs` |
 | Run the snapshot export tests (fake bq, fixtures only) | `python3 -m unittest discover -s ops/tests -v` |
 | Start the local database | `docker compose up -d db` |
 | Seed (migrate, then load snapshot and content), then exit | `docker compose run --rm seed` |
@@ -118,7 +120,7 @@ Commands are added here when they exist and have been run successfully. Do not a
 | [data/README.md](data/README.md) | Where the snapshot data comes from and the terms it carries |
 | [docs/reviews/](docs/reviews) | The evidence-review verdict log for each published finding |
 | [docs/incidents/](docs/incidents) | One report folder per on-call incident |
-| [docs/agent-extension-demos/](docs/agent-extension-demos) | Recorded demonstrations of the `/new-finding` workflow |
+| `docs/agent-extension-demos/` ([withdrawn]) | Recorded demonstrations of the `/new-finding` workflow; withdrawn in November 2026 with the ACLED-derived content |
 | [agent-hooks/README.md](agent-hooks/README.md) | The git guard and spec-first guard hooks |
 | [mcp-server/README.md](mcp-server/README.md) | The `spec_lookup` and `query_snapshot` tools |
 | [agent-capabilities/README.md](agent-capabilities/README.md) | The `/new-finding` workflow |

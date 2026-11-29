@@ -1,5 +1,7 @@
 # Deployment
 
+> **Paused (November 2026).** Both deploy jobs in `.github/workflows/deploy.yml` run only when the repository variable `CFE_DEPLOY_ENABLED` is `true`. It is deliberately unset. Each deploy runs `--allow-unauthenticated`, which would re-add public access, and reseeds the database from the image's snapshot. The live app is offline, with public access removed from the Cloud Run services, while CFE is rebuilt on network-measurement data only. The anonymous smoke test (`ops/deploy/smoke-test.sh`) and the frontend's anonymous proxy to the backend need rework before deploys resume. The steps below describe the paused pipeline.
+
 This page is the cloud setup and the deploy, promotion and rollback steps. For the pipeline as a whole, from pull request to production, see [ci-cd.md](ci-cd.md).
 
 Two environments, **dev** and **production**, each with a backend and a frontend service on Google Cloud Run (`europe-west1`) and its own Neon Postgres branch (AWS `eu-central-1`). See `product-spec.md` §7.1.

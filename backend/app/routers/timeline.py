@@ -7,13 +7,13 @@ from sqlalchemy.orm import Session
 
 from app.db.models import Finding, RegimeWeek
 from app.deps import get_session, require_snapshot
-from app.routers.common import NO_SNAPSHOT
+from app.routers.common import GATED, require_acled_content
 from app.schemas import RegimeState, TimelineResponse, TimelineWeek
 
 router = APIRouter()
 
 
-@router.get("/api/timeline", response_model=TimelineResponse, responses=NO_SNAPSHOT)
+@router.get("/api/timeline", response_model=TimelineResponse, responses=GATED)
 def get_timeline(
     session: Annotated[Session, Depends(get_session)],
     country: Annotated[str, Query(pattern="^[A-Z]{2}$")] = "KE",
@@ -21,6 +21,7 @@ def get_timeline(
     to: date | None = None,
     state: RegimeState | None = None,
 ):
+    require_acled_content()
     snapshot = require_snapshot(session)
     stmt = select(RegimeWeek).where(RegimeWeek.iso2 == country).order_by(RegimeWeek.week_start_date)
     if from_ is not None:

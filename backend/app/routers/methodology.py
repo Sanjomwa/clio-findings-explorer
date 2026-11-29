@@ -7,9 +7,9 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.config import acled_content_enabled, published_sources, withdrawn_files
 from app.db.models import SnapshotTable
 from app.deps import get_session, require_snapshot
-from app.evidence.service import SOURCES
 from app.routers.common import NO_SNAPSHOT
 from app.schemas import MethodologyResponse, SourceNote
 
@@ -30,7 +30,9 @@ def load_curated_definitions() -> dict:
 @router.get("/api/methodology", response_model=MethodologyResponse, responses=NO_SNAPSHOT)
 def get_methodology(session: Annotated[Session, Depends(get_session)]):
     snapshot = require_snapshot(session)
-    curated = load_curated_definitions()
+    # The curated sections describe CLIO's ACLED-based classifier: not served while withdrawn.
+    curated = load_curated_definitions() if acled_content_enabled() else {}
+    withdrawn = withdrawn_files()
     tables = session.execute(
         select(
             SnapshotTable.file,
@@ -41,7 +43,7 @@ def get_methodology(session: Annotated[Session, Depends(get_session)]):
         ).order_by(SnapshotTable.file)
     ).mappings()
     sources = []
-    for s in SOURCES:
+    for s in published_sources():
         a = snapshot.attribution[s]
         sources.append(
             SourceNote(
@@ -64,7 +66,7 @@ def get_methodology(session: Annotated[Session, Depends(get_session)]):
             "manifest": {
                 "version": snapshot.version,
                 "exported_at": snapshot.manifest["exported_at"],
-                "tables": [dict(t) for t in tables],
+                "tables": [dict(t) for t in tables if t["file"] not in withdrawn],
             },
         }
     )

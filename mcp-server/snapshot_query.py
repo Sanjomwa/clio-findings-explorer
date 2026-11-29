@@ -15,6 +15,22 @@ import sqlglot
 from sqlglot import exp
 from sqlglot.errors import SqlglotError
 
+# Withdrawn 2026-11: ACLED-derived data (regime_weeks, acled_signal_context and what rests on
+# them) must not be reached by AI tools, and Google Transparency data is no longer published.
+# The database holds those tables, so while this is off every query is refused. An environment
+# variable ACLED_CONTENT_ENABLED=1 turns it back on (a future re-review only).
+WITHDRAWN_MESSAGE = (
+    "withdrawn: query_snapshot is disabled while CLIO's use of ACLED data is reviewed; "
+    "ACLED-derived and Google Transparency data are not available to AI tools."
+)
+
+
+def acled_content_enabled() -> bool:
+    return os.environ.get("ACLED_CONTENT_ENABLED", "") == "1"
+
+
+ACLED_CONTENT_ENABLED = acled_content_enabled()
+
 ROW_CAP = 200
 STATEMENT_TIMEOUT = "5s"
 READER_ROLE = "snapshot_reader"
@@ -106,6 +122,9 @@ def _json_safe(v):
 
 def run(sql: str, db_url: str | None = None) -> dict:
     """Validate, then execute. Never raises; failures come back as {"error": ...}."""
+    if not acled_content_enabled():
+        # Withdrawn 2026-11: no AI access to the snapshot database at all, before parsing.
+        return {"error": WITHDRAWN_MESSAGE}
     try:
         validate(sql)
     except Rejected as e:

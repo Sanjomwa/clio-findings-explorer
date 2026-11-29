@@ -23,12 +23,13 @@ describe("paragraphs", () => {
   });
 });
 
-describe("splitKeyPhrase", () => {
-  const teaser = "The week read STABLE with HIGH confidence, as it happened.";
+// Skipped: "ACLED-derived and Google Transparency data withdrawn 2026-11, pending review".
+describe.skip("splitKeyPhrase", () => {
+  const teaser = "The week read [withdrawn] with [withdrawn] confidence, as it happened.";
   it("splits around an exact substring", () => {
-    expect(splitKeyPhrase(teaser, "read STABLE with HIGH confidence")).toEqual({
+    expect(splitKeyPhrase(teaser, "read [withdrawn] with [withdrawn] confidence")).toEqual({
       before: "The week ",
-      mark: "read STABLE with HIGH confidence",
+      mark: "read [withdrawn] with [withdrawn] confidence",
       after: ", as it happened.",
     });
   });
@@ -40,8 +41,8 @@ describe("splitKeyPhrase", () => {
     expect(splitKeyPhrase(teaser, "something else")).toBeNull();
   });
   it("handles a phrase that contains quotes", () => {
-    const t = 'Weeks before 2008 read "STABLE (insufficient data)" by default.';
-    expect(splitKeyPhrase(t, '"STABLE (insufficient data)"')?.mark).toBe('"STABLE (insufficient data)"');
+    const t = 'Weeks before [withdrawn] read "[withdrawn] (insufficient data)" by default.';
+    expect(splitKeyPhrase(t, '"[withdrawn] (insufficient data)"')?.mark).toBe('"[withdrawn] (insufficient data)"');
   });
 });
 
@@ -94,22 +95,23 @@ describe("bandCode", () => {
   });
 });
 
-describe("state wording", () => {
-  it("gives the spec sentence only for STABLE with usable data", () => {
-    expect(stableSentence({ regime_state: "STABLE", confidence_level: "HIGH" })).toMatch(/^STABLE: no regime rule/);
-    expect(stableSentence({ regime_state: "STABLE", confidence_level: "INSUFFICIENT_DATA" })).toBeNull();
-    expect(stableSentence({ regime_state: "CRISIS", confidence_level: "HIGH" })).toBeNull();
+// Skipped: "ACLED-derived and Google Transparency data withdrawn 2026-11, pending review".
+describe.skip("state wording", () => {
+  it("gives the spec sentence only for [withdrawn] with usable data", () => {
+    expect(stableSentence({ regime_state: ("[withdrawn]" as never), confidence_level: ("[withdrawn]" as never) })).toMatch(/^STABLE: no regime rule/);
+    expect(stableSentence({ regime_state: ("[withdrawn]" as never), confidence_level: ("[withdrawn]" as never) })).toBeNull();
+    expect(stableSentence({ regime_state: ("[withdrawn]" as never), confidence_level: ("[withdrawn]" as never) })).toBeNull();
   });
   it("builds the pre-transition sentence", () => {
-    expect(preTransitionSentence("REPRESSION")).toBe(
-      "Raised: would have entered REPRESSION if the next week also qualified.",
+    expect(preTransitionSentence(("[withdrawn]" as never))).toBe(
+      "Raised: would have entered [withdrawn] if the next week also qualified.",
     );
     expect(preTransitionSentence(null)).toBeNull();
   });
   it("words the confidence level, and omits it for unscored weeks", () => {
-    expect(confidenceText({ regime_state: "CRISIS", confidence_level: "HIGH" })).toBe("High confidence");
-    expect(confidenceText({ regime_state: "CRISIS", confidence_level: "MEDIUM" })).toBe("Medium confidence");
-    expect(confidenceText({ regime_state: "STABLE", confidence_level: "INSUFFICIENT_DATA" })).toBeNull();
+    expect(confidenceText({ regime_state: ("[withdrawn]" as never), confidence_level: ("[withdrawn]" as never) })).toBe("High confidence");
+    expect(confidenceText({ regime_state: ("[withdrawn]" as never), confidence_level: ("[withdrawn]" as never) })).toBe("Medium confidence");
+    expect(confidenceText({ regime_state: ("[withdrawn]" as never), confidence_level: ("[withdrawn]" as never) })).toBeNull();
   });
 });
 

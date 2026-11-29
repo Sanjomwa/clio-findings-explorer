@@ -1,5 +1,14 @@
 # Agent team
 
+> **Withdrawn (November 2026).**
+>
+> - The `evidence-reviewer` subagent and the `/new-finding` workflow are withdrawn: each now refuses and stops.
+> - `query_snapshot` is disabled.
+> - No agent may read or query the ACLED-derived or Google Transparency data, or the findings built on them.
+> - The on-call agent is unchanged. Its health evidence no longer carries row counts for the withdrawn tables.
+>
+> The roles below describe the team as it worked before the withdrawal.
+
 Who works on this repository, what each one may and may not do, and how each limit is enforced. Issue [#8](https://github.com/Sanjomwa/clio-findings-explorer/issues/8). The rules themselves are in [AGENTS.md](../AGENTS.md); the working routine (tracker, commits, STOP, definition of done) is in [process.md](process.md); the permission summary is in [permissions.md](permissions.md).
 
 "Enforced" below means something other than the agent's good intentions stops it: a hook, a tool allow-list, code, a test, a GitHub setting or the way the session is built. Where a limit is only a rule that a person checks, the table says so.

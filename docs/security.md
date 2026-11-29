@@ -1,5 +1,17 @@
 # Security: defence in depth
 
+> **Withdrawal layers (November 2026).** No AI tool may interact with the ACLED-derived data, and the Google Transparency data is no longer published. This is enforced in four layers:
+>
+> 1. **`.claude/settings.json`:**
+>    - `disabledMcpjsonServers: ["findings-explorer-tools"]`;
+>    - a deny rule on `mcp__findings-explorer-tools__query_snapshot`;
+>    - `Read` deny rules on `data/snapshot/**`, `backend/tests/fixtures/snapshot/**`, `backend/tests/fixtures/content_evidence/**`, `content/findings/**`, `content/drafts/**` and `docs/reviews/**`.
+> 2. **`query_snapshot`** refuses every call before parsing or connecting.
+> 3. **The `evidence-reviewer` and `/new-finding`** start with a "WITHDRAWN: do not run" instruction. The command has `disable-model-invocation: true`.
+> 4. **The API and the seed** (`backend/app/config.py`) neither load nor serve the data, and `/api/health` no longer reports their row counts, so the on-call agent's health evidence carries none.
+>
+> Known gaps: Claude Code applies `Read` deny rules to Grep and Glob only on a best-effort basis, and a deny rule does not stop a shell command such as `cat` from reading a file. The files themselves are being removed from the tree, but git history still holds them.
+
 CLIO Findings Explorer is a public, read-only site. This page lists each security layer, what it stops, and where the evidence is: a file, a test or a live check. It does not claim the site is "secure"; it says what each layer stops and what it does not. To report a vulnerability, see [SECURITY.md](../SECURITY.md).
 
 ## What there is to protect

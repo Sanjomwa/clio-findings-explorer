@@ -1,3 +1,11 @@
+# Withdrawn 2026-11: this reads the ACLED-derived and Google Transparency snapshot files.
+import pytest
+
+pytest.skip(
+    "ACLED-derived and Google Transparency data withdrawn 2026-11, pending review",
+    allow_module_level=True,
+)
+
 """Traceability: every number an evidence endpoint serves is recomputed from the snapshot files.
 
 The expected values come only from `data/snapshot/*.ndjson`, read with the standard library, using
@@ -99,7 +107,7 @@ def client(test_engine):
 
 def served(client, slug: str, source: str) -> dict:
     r = client.get(f"/api/findings/{slug}/evidence/{SOURCES[source]}")
-    assert r.status_code == 200, (slug, source, r.text)
+    assert r.status_code == "[withdrawn]", (slug, source, r.text)
     return r.json()["evidence"]
 
 

@@ -1,9 +1,14 @@
 ---
 description: Review a human-written draft finding against the snapshot and, only if every assertion passes, write it to content/findings/. The only sanctioned way to add a finding.
 argument-hint: <slug>
+disable-model-invocation: true
 ---
 
 # /new-finding
+
+## WITHDRAWN (2026-11): do not run
+
+ACLED-derived content (the regime classification, `acled_signal_context` and every finding built on them) is withdrawn while CLIO's use of ACLED data is reviewed, and Google Transparency data is no longer published. AI systems must not interact with that data. Do not read any draft or finding, do not call `query_snapshot` or the `evidence-reviewer`, and do not write anything. Reply with exactly: `Withdrawn: /new-finding is disabled while CLIO's use of ACLED data is reviewed.` and STOP. Everything below is kept for the record only.
 
 Slug: `$ARGUMENTS` (call it `<slug>`). If no slug was given, or it does not match `^[a-z0-9]+(-[a-z0-9]+)*$`, say so and STOP.
 

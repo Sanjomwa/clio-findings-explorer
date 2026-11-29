@@ -1,12 +1,20 @@
+# Withdrawn 2026-11: these tests attach findings to ACLED-classified weeks.
+import pytest
+
+pytest.skip(
+    "ACLED-derived and Google Transparency data withdrawn 2026-11, pending review",
+    allow_module_level=True,
+)
+
 import pytest
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
-WEEK = {"iso2": "KE", "week": "2024-06-22"}
+WEEK = {"iso2": "KE", "week": "[withdrawn]"}
 
 INSERT_FINDING = text(
     "INSERT INTO findings (slug, iso2, week_start_date, title, teaser, summary_md, published_at, position) "
-    "VALUES (:slug, 'KE', '2024-06-22', 't', 't', 's', now(), :pos)"
+    "VALUES (:slug, 'KE', '[withdrawn]', 't', 't', 's', now(), :pos)"
 )
 INSERT_CAVEAT = text(
     "INSERT INTO finding_caveats (finding_slug, position, severity, caveat_md) "
@@ -114,7 +122,7 @@ def test_bad_primary_regime_rejected_by_check(seeded_engine):
             conn.execute(
                 text(
                     "UPDATE regime_weeks SET primary_regime = 'NOT_A_REGIME' "
-                    "WHERE week_start_date = '2024-06-22'"
+                    "WHERE week_start_date = '[withdrawn]'"
                 )
             )
 
@@ -122,7 +130,7 @@ def test_bad_primary_regime_rejected_by_check(seeded_engine):
 def test_key_phrase_must_be_a_substring_of_the_teaser(seeded_engine):
     insert = text(
         "INSERT INTO findings (slug, iso2, week_start_date, title, teaser, key_phrase, summary_md, "
-        "published_at, position) VALUES ('kp-check', 'KE', '2024-06-22', 't', 'the teaser text', "
+        "published_at, position) VALUES ('kp-check', 'KE', '[withdrawn]', 't', 'the teaser text', "
         ":kp, 's', now(), 1)"
     )
     for bad in ("not in teaser", "  "):

@@ -5,10 +5,16 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.classification import pre_transition_target
+from app.config import published_sources
 from app.db.models import Finding, FindingCaveat, RegimeWeek
 from app.deps import get_session, require_snapshot
-from app.evidence.service import SOURCES, build_card
-from app.routers.common import NO_SNAPSHOT, SlugPath, get_finding_or_404
+from app.evidence.service import build_card
+from app.routers.common import (
+    GATED,
+    SlugPath,
+    get_finding_or_404,
+    require_acled_content,
+)
 from app.schemas import (
     Caveat,
     Citation,
@@ -23,8 +29,9 @@ from app.schemas import (
 router = APIRouter()
 
 
-@router.get("/api/findings", response_model=FindingListResponse, responses=NO_SNAPSHOT)
+@router.get("/api/findings", response_model=FindingListResponse, responses=GATED)
 def list_findings(session: Annotated[Session, Depends(get_session)]):
+    require_acled_content()
     snapshot = require_snapshot(session)
     rows = session.execute(
         select(Finding, RegimeWeek)
@@ -64,8 +71,9 @@ def _source_ref(source: str, attribution: dict, version: str) -> SourceRef:
     )
 
 
-@router.get("/api/findings/{slug}", response_model=FindingDetailResponse, responses=NO_SNAPSHOT)
+@router.get("/api/findings/{slug}", response_model=FindingDetailResponse, responses=GATED)
 def get_finding(slug: SlugPath, session: Annotated[Session, Depends(get_session)]):
+    require_acled_content()
     snapshot = require_snapshot(session)
     finding, week = get_finding_or_404(session, slug)
     caveats = session.scalars(
@@ -75,7 +83,7 @@ def get_finding(slug: SlugPath, session: Annotated[Session, Depends(get_session)
     ).all()
     available = [
         s
-        for s in SOURCES
+        for s in published_sources()
         if build_card(
             session, s, slug, finding.week_start_date, snapshot.attribution, snapshot.version
         )["has_data"]
@@ -101,7 +109,9 @@ def get_finding(slug: SlugPath, session: Annotated[Session, Depends(get_session)
             ),
             summary_md=finding.summary_md,
             caveats=[Caveat(severity=c.severity, caveat_md=c.caveat_md) for c in caveats],
-            sources=[_source_ref(s, snapshot.attribution, snapshot.version) for s in SOURCES],
+            sources=[
+                _source_ref(s, snapshot.attribution, snapshot.version) for s in published_sources()
+            ],
             citations=[Citation(**c) for c in finding.citations],
             evidence_available=available,
             published_at=finding.published_at,

@@ -1,5 +1,7 @@
 # CLIO Findings Explorer: product spec
 
+> **Withdrawn (November 2026).** ACLED-derived content (the weekly regime classification, the ledger, the findings and their evidence) is withdrawn while CLIO's use of ACLED data is reviewed, and Google Transparency data is no longer published. While withdrawn, the API answers 410 on the timeline, findings and evidence routes (`openapi.yaml` v0.8.0), and the frontend shows a withdrawal notice in place of the ledger and the findings. The live app is offline while CFE is rebuilt on network-measurement data only. The rest of this spec describes the product as it was built, and its values from the withdrawn data read `[withdrawn]`.
+
 **Version:** 0.5 (2026-10-17: environments, observability, alerting and the on-call agent added, and §9 rewritten, after the course rubric was revised on 16 October). Earlier: 0.4 (2026-10-10, after snapshot 2026-10-10.1: five anchor weeks set, display rules for classifications added). Written before any code. The full plan, schedule and rubric mapping are in the Cowork-side project plan; this file is the product definition the code is built against.
 
 ## 1. Problem
@@ -26,31 +28,31 @@ Every number on screen comes from a versioned snapshot of CLIO output that is co
 
 ## 4. Expected behaviour
 
-1. A visitor lands on a **timeline** of classified weeks for Kenya, 1,523 weeks from 1997-01-11 to 2026-03-14, drawn as a ledger: one row per year, one cell per week. Weeks are coloured by regime state, and weeks with INSUFFICIENT_DATA confidence are pale. Weeks that have a curated finding are outlined and named beside the ledger. Hovering a week shows its dates, state and confidence; the bands are shown on the finding page.
-2. Clicking a highlighted week opens the **finding** page: a record header (week dates, snapshot version, the finding's position), the state and confidence labels, the title, the teaser as a short lead with an optional key phrase highlighted, the summary with the limitations box beside it, then three evidence cards that load independently. The key phrase is an exact substring of the teaser, so it adds no claim of its own. The finding page also shows the week's three family bands (protest, violence, suppression), shown as they are. It also lists the public sources for the finding's real-world event statements; these are separate from the data-source attribution on the evidence cards.
+[withdrawn]. A visitor lands on a **timeline** of classified weeks for Kenya, [withdrawn] weeks from 1997-01-11 to 2026-03-14, drawn as a ledger: one row per year, one cell per week. Weeks are coloured by regime state, and weeks with [withdrawn] confidence are pale. Weeks that have a curated finding are outlined and named beside the ledger. Hovering a week shows its dates, state and confidence; the bands are shown on the finding page.
+[withdrawn]. Clicking a highlighted week opens the **finding** page: a record header (week dates, snapshot version, the finding's position), the state and confidence labels, the title, the teaser as a short lead with an optional key phrase highlighted, the summary with the limitations box beside it, then three evidence cards that load independently. The key phrase is an exact substring of the teaser, so it adds no claim of its own. The finding page also shows the week's three family bands (protest, violence, suppression), shown as they are. It also lists the public sources for the finding's real-world event statements; these are separate from the data-source attribution on the evidence cards.
 3. Each **evidence card** shows one headline number, the supporting detail for that source, the period the numbers cover, and a provenance note. Sources do not all report weekly: where a source reports per half-year, the card shows that longer period and says so. If a source has no data for the window (for example, the week predates the source), the card is still shown and says so plainly. The API returns it with `has_data: false`; 404 means only that the finding does not exist.
 4. A **findings list** shows all curated findings with a one-line teaser each.
-5. A **methodology** page explains how CLIO classifies a week: what each pressure family counts (including that suppression is offline events and not internet restrictions), the regime states, the confidence levels and the family bands. It says the definitions come from CLIO's production code and links to it.
+[withdrawn]. A **methodology** page explains how CLIO classifies a week: what each pressure family counts (including that suppression is offline events and not internet restrictions), the regime states, the confidence levels and the family bands. It says the definitions come from CLIO's production code and links to it.
 6. An **about** page says what the project is and why it exists, how a finding is made (the fixed snapshot, the drafted week, the claim-by-claim review, publication with its limits), and describes the three sources: what each measures, its coverage in the snapshot, and its terms of use. It also says what the project is not.
 7. Every page shows the snapshot version and date. The product is an archive of curated findings, and it says so. It is not a live monitor.
 8. The site has a light and a dark theme. A first visit follows the device setting; after that the reader's choice is kept.
 
 ### 4.1 How classifications are described
 
-CLIO's reason codes are not shown as descriptions of the bands. In particular, `STABLE:ALL_NORMAL` means only that the week was STABLE with usable data; its bands can still be raised. The app shows the bands themselves and uses this wording:
+CLIO's reason codes are not shown as descriptions of the bands. In particular, `[withdrawn]:ALL_NORMAL` means only that the week was [withdrawn] with usable data; its bands can still be raised. The app shows the bands themselves and uses this wording:
 
-- STABLE weeks with usable data: "STABLE: no regime rule was met this week. Bands can still be raised; a first raised week is held at STABLE until a second consecutive one follows."
+- [withdrawn] weeks with usable data: "[withdrawn]: no regime rule was met this week. Bands can still be raised; a first raised week is held at [withdrawn] until a second consecutive one follows."
 - Weeks with a pre-transition flag, added to the above: "Raised: would have entered <TARGET> if the next week also qualified."
-- STABLE weeks with INSUFFICIENT_DATA confidence: "STABLE (insufficient data)".
-- No STABLE week is described as "all signals normal".
+- [withdrawn] weeks with [withdrawn] confidence: "[withdrawn] (insufficient data)".
+- No [withdrawn] week is described as "all signals normal".
 
 ### 4.2 What each evidence card leads with
 
-**ACLED.** The card leads with the number of conflict events recorded in the anchor week, all event types, set against the median of the 12 weeks before. It covers the anchor week (Saturday to Friday). It has no data only if the snapshot has no row for that week. ACLED is the classifier's own input, so the card says it is not independent corroboration.
+**ACLED.** The card leads with the number of conflict events recorded in the anchor week, all event types, set against the median of the [withdrawn] weeks before. It covers the anchor week (Saturday to Friday). It has no data only if the snapshot has no row for that week. ACLED is the classifier's own input, so the card says it is not independent corroboration.
 
-**OONI.** The card leads with the anomalous measurement rate of the one test whose anomaly rate has the highest z-score against its own 12-week baseline that week, and shows that z-score. Ties go to the test name that comes first alphabetically. If no test has a baseline, the card shows no number and says so. It covers the anchor week, and has no data when the week has no OONI rows; OONI weekly signals cover only 2023-05-27 to 2025-06-28. The card never calls a value normal or significant. It carries a fixed note: these tests check whether specific apps and sites can be reached from testers' networks.
+**OONI.** The card leads with the anomalous measurement rate of the one test whose anomaly rate has the highest z-score against its own 12-week baseline that week, and shows that z-score. Ties go to the test name that comes first alphabetically. If no test has a baseline, the card shows no number and says so. It covers the anchor week, and has no data when the week has no OONI rows; OONI weekly signals cover only [withdrawn] to [withdrawn]. The card never calls a value normal or significant. It carries a fixed note: these tests check whether specific apps and sites can be reached from testers' networks.
 
-**Google Transparency.** The card leads with the total removal requests in Google's government-requests report for Kenya for the half-year that contains the anchor week (January to June, or July to December), with no comparison figure. The period is half a year, not a week, and the card says so. It has no data when the snapshot has no rows for that half-year. It then says the snapshot has no rows for that period, never that there were zero requests; for periods before July 2012 it adds that the snapshot's Google data begins with July to December 2012.
+**Google Transparency.** The card leads with the total removal requests in Google's government-requests report for Kenya for the half-year that contains the anchor week (January to June, or July to December), with no comparison figure. The period is half a year, not a week, and the card says so. It has no data when the snapshot has no rows for that half-year. It then says the snapshot has no rows for that period, never that there were zero requests; for periods before [withdrawn] it adds that the snapshot's Google data begins with July to [withdrawn].
 
 ## 5. Content
 
@@ -58,27 +60,27 @@ Five anchor weeks are set. Three findings is the floor if the schedule slips; th
 
 | Slug | Anchor week | What it shows | Sources with data |
 |---|---|---|---|
-| `finance-bill-2024` | 2024-06-22 (22 to 28 June) | A CRISIS classification with HIGH confidence in the week Parliament was stormed. The flagship. | ACLED, OONI, Google Transparency |
-| `general-election-2022` | 2022-08-06 | A CRISIS classification with HIGH confidence in election week, driven by violence and suppression while protest stayed normal. What drove it is checked before the finding is written. | ACLED, Google Transparency |
-| `post-election-violence-2008` | 2008-01-19 | A limits case. The classifier read STABLE (insufficient data) until this week, including the busiest ACLED week of the period, because one family's baseline was too thin to score, and in CLIO's current code that withholds all three scores. It never reached CRISIS. | ACLED |
-| `july-2023` (working slug) | 2023-07-15 | A CRISIS classification with HIGH confidence, with all three sources holding data. The event behind it is confirmed before the finding is written. | ACLED, OONI, Google Transparency |
-| `june-july-2025` (working slug) | 2025-06-21 | A second limits case. The classifier read STABLE with HIGH confidence in a week of 115 events and 43 fatalities, and again on 2025-07-05 (141 events, 62 fatalities). It shows a pattern of pressure that CLIO's current rules do not classify. | ACLED, OONI, Google Transparency |
+| `finance-bill-2024` | [withdrawn] ([withdrawn] to [withdrawn]) | A [withdrawn] classification with [withdrawn] confidence in the week Parliament was stormed. The flagship. | ACLED, OONI, Google Transparency |
+| `general-election-2022` | [withdrawn] | A [withdrawn] classification with [withdrawn] confidence in election week, driven by violence and suppression while protest stayed normal. What drove it is checked before the finding is written. | ACLED, Google Transparency |
+| `post-election-violence-2008` | [withdrawn] | A limits case. The classifier read [withdrawn] (insufficient data) until this week, including the busiest ACLED week of the period, because one family's baseline was too thin to score, and in CLIO's current code that withholds all three scores. It never reached [withdrawn]. | ACLED |
+| `july-2023` (working slug) | [withdrawn] | A [withdrawn] classification with [withdrawn] confidence, with all three sources holding data. The event behind it is confirmed before the finding is written. | ACLED, OONI, Google Transparency |
+| `june-july-2025` (working slug) | [withdrawn] | A second limits case. The classifier read [withdrawn] with [withdrawn] confidence in a week of [withdrawn] events and [withdrawn] fatalities, and again on [withdrawn] ([withdrawn] events, [withdrawn] fatalities). It shows a pattern of pressure that CLIO's current rules do not classify. | ACLED, OONI, Google Transparency |
 
 **Approved notes for weeks next to anchors**, for use in Phase 2 content:
 
-- 2024-06-15: "Protest raised and suppression severe; held at STABLE as a first qualifying week. The next week was classified CRISIS."
-- 2023-07-08: "Protest severe and suppression raised; held at STABLE as a first qualifying week before 2023-07-15."
-- 2025-07-05: "Suppression severe; held at STABLE because the week before did not qualify, and the week after returned to normal, so REPRESSION was never assigned."
+- [withdrawn]: "Protest raised and suppression severe; held at [withdrawn] as a first qualifying week. The next week was classified [withdrawn]."
+- [withdrawn]: "Protest severe and suppression raised; held at [withdrawn] as a first qualifying week before [withdrawn]."
+- [withdrawn]: "Suppression severe; held at [withdrawn] because the week before did not qualify, and the week after returned to normal, so [withdrawn] was never assigned."
 
-A further caveat for the 2025 finding, about how CLIO's current rules treat riot events, is pending Sam's wording and is not written yet.
+A further caveat for the [withdrawn] finding, about how CLIO's current rules treat riot events, is pending Sam's wording and is not written yet.
 
 CLIO's weeks start on Saturday. Each finding is anchored to one `week_start_date`; a finding about a longer episode describes the rest in its summary.
 
-Dropped from the plan: the 2010 constitutional referendum as a "true negative". Those weeks read STABLE with INSUFFICIENT_DATA and every band UNKNOWN, which is an absence of evidence and is not presented as a correct quiet reading.
+Dropped from the plan: the [withdrawn] constitutional referendum as a "true negative". Those weeks read [withdrawn] with [withdrawn] and every band UNKNOWN, which is an absence of evidence and is not presented as a correct quiet reading.
 
 **How the sources relate.** The classification is computed from ACLED data, so the ACLED card shows the classifier's own input and is labelled that way. Only OONI and Google Transparency are independent of the classification. The product never describes the three cards as three independent confirmations.
 
-**Coverage is uneven and the product says so.** OONI weekly signals exist only from 2023-05-27 to 2025-06-28. Google Transparency data is half-yearly from 2012, with gaps. Of Kenya's 1,523 classified weeks (1997-01-11 to 2026-03-14), 976 carry INSUFFICIENT_DATA confidence. The classifier's thresholds are labelled provisional in CLIO's own code, and the methodology page states that.
+**Coverage is uneven and the product says so.** OONI weekly signals exist only from [withdrawn] to [withdrawn]. Google Transparency data is half-yearly from [withdrawn] with gaps. Of Kenya's [withdrawn] classified weeks (1997-01-11 to 2026-03-14), [withdrawn] carry [withdrawn] confidence. The classifier's thresholds are labelled provisional in CLIO's own code, and the methodology page states that.
 
 ## 6. Data
 
@@ -158,7 +160,7 @@ Tasks are GitHub Issues at <https://github.com/Sanjomwa/clio-findings-explorer/i
 3. It does not present synthetic or placeholder data as real.
 4. It does not accept writes. No accounts, no auth, no comments, no admin.
 5. It does not claim real-time monitoring.
-6. It does not assert causation or targeting. A conflict-event spike and a network anomaly in the same week are a correlation. Every finding's limitations box says so.
+[withdrawn]. It does not assert causation or targeting. A conflict-event spike and a network anomaly in the same week are a correlation. Every finding's limitations box says so.
 7. It does not claim institutional backing. It is one person's course project built on one person's data pipeline.
 
 ## 9. Success criteria
@@ -179,7 +181,7 @@ The project succeeds if it does three things CLIO's own README says CLIO cannot 
 
 - **Traceability.** Every number on a finding page equals a value in `data/snapshot/`, checked by an automated test, and the About page shows the SQL behind each snapshot file.
 - **No unsupported claims.** Every factual sentence in a finding has a logged reviewer verdict. None is published with an UNSUPPORTED verdict.
-- **Limits are visible.** Every finding has at least one caveat, enforced in the database and the API. A source with no data returns a card that says so. Weeks with INSUFFICIENT_DATA confidence look different on the timeline from confident STABLE weeks.
+- **Limits are visible.** Every finding has at least one caveat, enforced in the database and the API. A source with no data returns a card that says so. Weeks with [withdrawn] confidence look different on the timeline from confident [withdrawn] weeks.
 - **No causal language.** An automated check over the curated content rejects wording that asserts causation or targeting.
 - **Independence is stated correctly.** The ACLED card is labelled as the classifier's input. No text calls the three cards independent confirmations.
 - **At least one finding shows a limit of the method.** The 2008 and 2025 findings do this.
