@@ -1,5 +1,13 @@
 # Agent permissions
 
+> **Withdrawn (November 2026).** Coding agents in this repository have no route to the ACLED-derived or Google Transparency data:
+>
+> - the MCP server is disabled in `.claude/settings.json`, and `query_snapshot` is denied and refuses every call;
+> - reading the snapshot, its test fixtures, `content/findings`, `content/drafts` and `docs/reviews` is denied;
+> - `/new-finding` and the `evidence-reviewer` are withdrawn.
+>
+> See [security.md](security.md).
+
 **Version:** 2 (2026-10-10). What a coding agent may and may not do in this repository. `AGENTS.md` holds the full rules; this page summarises the boundaries in one place. If the two disagree, `AGENTS.md` wins and this page is corrected.
 
 ## Filesystem scope

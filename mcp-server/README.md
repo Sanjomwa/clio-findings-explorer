@@ -1,5 +1,7 @@
 # findings-explorer-tools (MCP server)
 
+> **Withdrawn (November 2026).** `query_snapshot` refuses every query with `{"error": "withdrawn: ..."}`, before parsing or connecting, while CLIO's use of ACLED data is reviewed. It is switched by `ACLED_CONTENT_ENABLED` in `snapshot_query.py`, which is off unless the environment variable is `1`. The server is also turned off for Claude Code (`disabledMcpjsonServers` in `.claude/settings.json`), and the tool is on the permission deny list. The ACLED-derived and Google Transparency tables are withdrawn; see [data/README.md](../data/README.md). The integration tests are skipped with the withdrawal reason; `tests/test_withdrawn.py` covers the refusal.
+
 Two tools in a small, read-only [MCP](https://modelcontextprotocol.io) server over stdio, so a coding agent can look up the API contract instead of guessing it. Python 3.12, the `mcp` SDK (pinned `<2`, because mcp 2.x renamed `FastMCP`), PyYAML, `psycopg` and `sqlglot`. It writes no files; its only network access is the local Postgres in `query_snapshot`.
 
 ## Tool

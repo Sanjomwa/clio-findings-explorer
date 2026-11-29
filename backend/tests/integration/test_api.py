@@ -1,3 +1,11 @@
+# Withdrawn 2026-11: these tests seed the ACLED-derived and Google Transparency snapshot files.
+import pytest
+
+pytest.skip(
+    "ACLED-derived and Google Transparency data withdrawn 2026-11, pending review",
+    allow_module_level=True,
+)
+
 """API tests against Postgres with the real snapshot plus test-only content.
 
 Every response body is validated against openapi.yaml with openapi-core.
@@ -20,7 +28,7 @@ SPEC = OpenAPI.from_file_path(str(BACKEND.parent / "openapi.yaml"))
 VERSION = "2026-10-10.1"
 
 SLUG = {w: f"test-week-{w}" for w in
-        ("2024-06-22", "2008-01-19", "2025-06-21", "2022-08-06", "2023-07-15")}  # fmt: skip
+        ("[withdrawn]", "[withdrawn]", "[withdrawn]", "[withdrawn]", "[withdrawn]")}  # fmt: skip
 
 
 @pytest.fixture(scope="module")
@@ -60,7 +68,7 @@ def get(client, path: str, **params):
 
 def card(client, week: str, source: str) -> dict:
     r = get(client, f"/api/findings/{SLUG[week]}/evidence/{source}")
-    assert r.status_code == 200
+    assert r.status_code == "[withdrawn]"
     assert r.json()["snapshot_version"] == VERSION
     return r.json()["evidence"]
 
@@ -71,22 +79,22 @@ def card(client, week: str, source: str) -> dict:
 def test_health_ok(client):
     r = get(client, "/api/health")
     body = r.json()
-    assert r.status_code == 200
+    assert r.status_code == "[withdrawn]"
     assert body["status"] == "ok" and body["database"] == "reachable"
     assert body["snapshot_version"] == VERSION
-    assert body["migration_head"] == "0004"
-    assert body["row_counts"]["regime_weeks"] == 1523
-    assert body["row_counts"]["acled_signal_context"] == 85
-    assert body["row_counts"]["ooni_weekly_signals"] == 550
-    assert body["row_counts"]["google_transparency_requests"] == 85
-    assert body["row_counts"]["findings"] == 5
+    assert body["migration_head"] == "[withdrawn]"
+    assert body["row_counts"]["regime_weeks"] == "[withdrawn]"
+    assert body["row_counts"]["acled_signal_context"] == "[withdrawn]"
+    assert body["row_counts"]["ooni_weekly_signals"] == "[withdrawn]"
+    assert body["row_counts"]["google_transparency_requests"] == "[withdrawn]"
+    assert body["row_counts"]["findings"] == "[withdrawn]"
 
 
 def test_health_503_when_database_unreachable():
     app = create_app("postgresql+psycopg://nobody:nothing@127.0.0.1:1/none")
     with TestClient(app) as bad:
         r = get(bad, "/api/health")
-    assert r.status_code == 503
+    assert r.status_code == "[withdrawn]"
     assert r.json() == {
         "status": "degraded",
         "database": "unreachable",
@@ -104,7 +112,7 @@ def test_health_503_when_no_snapshot(engine):
     try:
         with TestClient(other) as c:
             r = get(c, "/api/health")
-        assert r.status_code == 503
+        assert r.status_code == "[withdrawn]"
         assert r.json()["status"] == "degraded"
         assert r.json()["database"] == "reachable"
         assert r.json()["snapshot_version"] is None
@@ -125,10 +133,10 @@ def test_health_503_when_no_snapshot(engine):
     [
         "/api/timeline",
         "/api/findings",
-        f"/api/findings/{SLUG['2024-06-22']}",
-        f"/api/findings/{SLUG['2024-06-22']}/evidence/acled",
-        f"/api/findings/{SLUG['2024-06-22']}/evidence/ooni",
-        f"/api/findings/{SLUG['2024-06-22']}/evidence/google-transparency",
+        f"/api/findings/{SLUG['[withdrawn]']}",
+        f"/api/findings/{SLUG['[withdrawn]']}/evidence/acled",
+        f"/api/findings/{SLUG['[withdrawn]']}/evidence/ooni",
+        f"/api/findings/{SLUG['[withdrawn]']}/evidence/google-transparency",
         "/api/methodology",
     ],
 )
@@ -140,7 +148,7 @@ def test_data_endpoints_503_when_no_snapshot(engine, path):
     try:
         with TestClient(app) as c:
             r = get(c, path)
-        assert r.status_code == 503
+        assert r.status_code == "[withdrawn]"
         assert r.json() == {"detail": "No snapshot is loaded."}
     finally:
         with engine.begin() as conn:
@@ -157,36 +165,36 @@ def test_data_endpoints_503_when_no_snapshot(engine, path):
 def test_timeline_default_ke(client):
     r = get(client, "/api/timeline")
     body = r.json()
-    assert r.status_code == 200
+    assert r.status_code == "[withdrawn]"
     assert body["country"] == "KE" and body["snapshot_version"] == VERSION
-    assert len(body["weeks"]) == 1523
+    assert len(body["weeks"]) == "[withdrawn]"
     dates = [w["week_start_date"] for w in body["weeks"]]
     assert dates == sorted(dates)
     by_date = {w["week_start_date"]: w for w in body["weeks"]}
-    assert by_date["2024-06-22"]["finding_slug"] == SLUG["2024-06-22"]
+    assert by_date["[withdrawn]"]["finding_slug"] == SLUG["[withdrawn]"]
     assert sum(1 for w in body["weeks"] if w["finding_slug"]) == 5
 
 
 def test_timeline_state_filter(client):
-    r = get(client, "/api/timeline", state="CRISIS")
+    r = get(client, "/api/timeline", state="[withdrawn]")
     weeks = r.json()["weeks"]
-    assert len(weeks) == 27
-    assert {w["regime_state"] for w in weeks} == {"CRISIS"}
+    assert len(weeks) == "[withdrawn]"
+    assert {w["regime_state"] for w in weeks} == {"[withdrawn]"}
 
 
 def test_timeline_from_after_to_is_empty(client):
     r = get(client, "/api/timeline", **{"from": "2024-01-01", "to": "2023-01-01"})
-    assert r.status_code == 200 and r.json()["weeks"] == []
+    assert r.status_code == "[withdrawn]" and r.json()["weeks"] == []
 
 
 def test_timeline_from_to_inclusive(client):
-    r = get(client, "/api/timeline", **{"from": "2024-06-22", "to": "2024-06-22"})
-    assert [w["week_start_date"] for w in r.json()["weeks"]] == ["2024-06-22"]
+    r = get(client, "/api/timeline", **{"from": "[withdrawn]", "to": "[withdrawn]"})
+    assert [w["week_start_date"] for w in r.json()["weeks"]] == ["[withdrawn]"]
 
 
 def test_timeline_unknown_country_is_empty(client):
     r = get(client, "/api/timeline", country="ZZ")
-    assert r.status_code == 200
+    assert r.status_code == "[withdrawn]"
     assert r.json()["country"] == "ZZ" and r.json()["weeks"] == []
 
 
@@ -194,17 +202,17 @@ def test_timeline_unknown_country_is_empty(client):
     "params", [{"country": "ke"}, {"state": "NOPE"}, {"from": "not-a-date"}, {"to": "2024-13-01"}]
 )
 def test_timeline_malformed_parameter_is_422(client, params):
-    assert get(client, "/api/timeline", **params).status_code == 422
+    assert get(client, "/api/timeline", **params).status_code == "[withdrawn]"
 
 
 def test_findings_list_ordered_by_position(client):
     r = get(client, "/api/findings")
     findings = r.json()["findings"]
-    assert r.status_code == 200
+    assert r.status_code == "[withdrawn]"
     assert [f["slug"] for f in findings] == [
-        SLUG[w] for w in ("2024-06-22", "2025-06-21", "2023-07-15", "2022-08-06", "2008-01-19")
+        SLUG[w] for w in ("[withdrawn]", "[withdrawn]", "[withdrawn]", "[withdrawn]", "[withdrawn]")
     ]
-    assert findings[0]["week_start_date"] == "2024-06-22"
+    assert findings["[withdrawn]"]["week_start_date"] == "[withdrawn]"
 
 
 # ---- finding detail ----------------------------------------------------------------------------
@@ -213,7 +221,7 @@ def test_findings_list_ordered_by_position(client):
 @pytest.mark.parametrize("week", list(SLUG))
 def test_finding_detail(client, week):
     r = get(client, f"/api/findings/{SLUG[week]}")
-    assert r.status_code == 200
+    assert r.status_code == "[withdrawn]"
     finding = r.json()["finding"]
     assert finding["caveats"]
     assert "classification_reason" not in finding
@@ -225,16 +233,16 @@ def test_finding_detail(client, week):
 
 
 def test_finding_detail_has_teaser_position_and_key_phrase(client):
-    first = get(client, f"/api/findings/{SLUG['2024-06-22']}").json()["finding"]
+    first = get(client, f"/api/findings/{SLUG['[withdrawn]']}").json()["finding"]
     assert first["teaser"] == "Test-only text; not curated content."
     assert first["position"] == 1
     assert first["key_phrase"] == "Test-only text"
-    other = get(client, f"/api/findings/{SLUG['2008-01-19']}").json()["finding"]
+    other = get(client, f"/api/findings/{SLUG['[withdrawn]']}").json()["finding"]
     assert other["position"] == 5 and other["key_phrase"] is None
 
 
 def test_ooni_card_returns_the_new_note(client):
-    note = card(client, "2024-06-22", "ooni")["supporting"]["note"]
+    note = card(client, "[withdrawn]", "ooni")["supporting"]["note"]
     assert note == (
         "These OONI tests check whether specific apps and sites can be reached from "
         "testers' networks."
@@ -242,14 +250,14 @@ def test_ooni_card_returns_the_new_note(client):
 
 
 EXPECTED_CITATIONS = {
-    "2024-06-22": [
+    "[withdrawn]": [
         ("Test-only claim one.", "https://example.org/test-only/one"),
         ("Test-only claim two.", "https://example.org/test-only/two"),
     ],
-    "2023-07-15": [("Test-only claim for this week.", "https://example.org/test-only/three")],
-    "2025-06-21": [],
-    "2022-08-06": [],
-    "2008-01-19": [],
+    "[withdrawn]": [("Test-only claim for this week.", "https://example.org/test-only/three")],
+    "[withdrawn]": [],
+    "[withdrawn]": [],
+    "[withdrawn]": [],
 }
 
 
@@ -277,9 +285,9 @@ def test_finding_detail_evidence_available(client):
     def available(week):
         return get(client, f"/api/findings/{SLUG[week]}").json()["finding"]["evidence_available"]
 
-    assert available("2024-06-22") == ["acled", "ooni", "google_transparency"]
-    assert available("2008-01-19") == ["acled"]
-    assert available("2022-08-06") == ["acled", "google_transparency"]
+    assert available("[withdrawn]") == ["acled", "ooni", "google_transparency"]
+    assert available("[withdrawn]") == ["acled"]
+    assert available("[withdrawn]") == ["acled", "google_transparency"]
 
 
 def test_finding_detail_matches_regime_week(client, engine):
@@ -287,17 +295,17 @@ def test_finding_detail_matches_regime_week(client, engine):
         row = conn.execute(
             text(
                 "SELECT primary_regime, confidence_level, previous_regime, protest_band, "
-                "classification_reason FROM regime_weeks WHERE week_start_date = '2024-06-22'"
+                "classification_reason FROM regime_weeks WHERE week_start_date = '[withdrawn]'"
             )
         ).one()
-    finding = get(client, f"/api/findings/{SLUG['2024-06-22']}").json()["finding"]
+    finding = get(client, f"/api/findings/{SLUG['[withdrawn]']}").json()["finding"]
     assert finding["regime_state"] == row.primary_regime
     assert finding["confidence_level"] == row.confidence_level
     assert finding["classification"]["previous_regime"] == row.previous_regime
     assert finding["classification"]["protest_band"] == row.protest_band
     marker = "pre_transition:"
     expected = (
-        row.classification_reason.split(marker)[1].split()[0].rstrip(";,)")
+        row.classification_reason.split(marker)["[withdrawn]"].split()["[withdrawn]"].rstrip(";,)")
         if marker in row.classification_reason
         else None
     )
@@ -309,7 +317,7 @@ def test_finding_detail_matches_regime_week(client, engine):
 )
 def test_unknown_slug_is_404(client, suffix):
     r = get(client, f"/api/findings/no-such-finding{suffix}")
-    assert r.status_code == 404
+    assert r.status_code == "[withdrawn]"
     assert isinstance(r.json()["detail"], str)
 
 
@@ -318,63 +326,63 @@ def test_unknown_slug_is_404(client, suffix):
 )
 def test_bad_slug_is_422(client, suffix):
     r = get(client, f"/api/findings/Bad_Slug{suffix}")
-    assert r.status_code == 422
+    assert r.status_code == "[withdrawn]"
     assert isinstance(r.json()["detail"], list)
 
 
 def test_overlong_slug_is_422(client):
-    assert get(client, "/api/findings/" + "a" * 81).status_code == 422
+    assert get(client, "/api/findings/" + "a" * "[withdrawn]").status_code == "[withdrawn]"
 
 
 # ---- evidence cards: real values ---------------------------------------------------------------
 
 
 def test_acled_2024_06_22(client):
-    c = card(client, "2024-06-22", "acled")
+    c = card(client, "[withdrawn]", "acled")
     assert c["has_data"] is True and c["source"] == "acled" and c["period_grain"] == "week"
-    assert c["metric_value"] == 167
-    assert c["comparison"] == {"label": "Median of the 12 weeks before", "value": 55}
-    assert (c["period_start"], c["period_end"]) == ("2024-06-22", "2024-06-28")
+    assert c["metric_value"] == "[withdrawn]"
+    assert c["comparison"] == {"label": "Median of the [withdrawn] weeks before", "value": "[withdrawn]"}
+    assert (c["period_start"], c["period_end"]) == ("[withdrawn]", "[withdrawn]")
     assert c["snapshot_files"] == ["acled_signal_context.ndjson"]
     s = c["supporting"]
-    assert len(s["series"]) == 17
-    assert s["series"][0]["week_start_date"] == "2024-03-30"
-    assert s["series"][-1]["week_start_date"] == "2024-07-20"
-    assert s["prior_12_week_median_fatalities"] == 11.5
-    assert s["prior_12_week_median_events"] == 55
-    assert s["week"]["total_events"] == 167
+    assert len(s["series"]) == "[withdrawn]"
+    assert s["series"]["[withdrawn]"]["week_start_date"] == "[withdrawn]"
+    assert s["series"][-"[withdrawn]"]["week_start_date"] == "[withdrawn]"
+    assert s["prior_12_week_median_fatalities"] == "[withdrawn]"
+    assert s["prior_12_week_median_events"] == "[withdrawn]"
+    assert s["week"]["total_events"] == "[withdrawn]"
 
 
 def test_acled_2008_and_2025(client):
-    c = card(client, "2008-01-19", "acled")
-    assert c["metric_value"] == 66 and c["comparison"]["value"] == 16.5
-    c = card(client, "2025-06-21", "acled")
-    assert c["metric_value"] == 115 and c["comparison"]["value"] == 61.5
+    c = card(client, "[withdrawn]", "acled")
+    assert c["metric_value"] == "[withdrawn]" and c["comparison"]["value"] == "[withdrawn]"
+    c = card(client, "[withdrawn]", "acled")
+    assert c["metric_value"] == "[withdrawn]" and c["comparison"]["value"] == "[withdrawn]"
 
 
 def test_ooni_2024_06_22(client):
-    c = card(client, "2024-06-22", "ooni")
+    c = card(client, "[withdrawn]", "ooni")
     assert c["has_data"] is True and c["source"] == "ooni"
     assert c["supporting"]["top_test"] == "signal"
-    assert c["metric_value"] == pytest.approx(0.030060, abs=5e-7)
-    assert c["comparison"]["value"] == pytest.approx(1.237074, abs=5e-7)
+    assert c["metric_value"] == pytest.approx("[withdrawn]", abs="[withdrawn]")
+    assert c["comparison"]["value"] == pytest.approx("[withdrawn]", abs="[withdrawn]")
     assert c["comparison"]["label"] == "signal: standard deviations from its own 12-week baseline"
     tests = [t["test_name"] for t in c["supporting"]["tests"]]
     assert tests == sorted(tests)
 
 
 def test_ooni_2025_and_2023(client):
-    c = card(client, "2025-06-21", "ooni")
+    c = card(client, "[withdrawn]", "ooni")
     assert c["supporting"]["top_test"] == "telegram"
-    assert c["metric_value"] == pytest.approx(0.068441, abs=5e-7)
-    assert c["comparison"]["value"] == pytest.approx(10.174744, abs=5e-7)
-    c = card(client, "2023-07-15", "ooni")
+    assert c["metric_value"] == pytest.approx("[withdrawn]", abs="[withdrawn]")
+    assert c["comparison"]["value"] == pytest.approx("[withdrawn]", abs="[withdrawn]")
+    c = card(client, "[withdrawn]", "ooni")
     assert c["supporting"]["top_test"] == "whatsapp"
-    assert c["comparison"]["value"] == pytest.approx(0.015936, abs=5e-7)
+    assert c["comparison"]["value"] == pytest.approx("[withdrawn]", abs="[withdrawn]")
 
 
 def test_ooni_no_data_weeks(client):
-    for week in ("2008-01-19", "2022-08-06"):
+    for week in ("[withdrawn]", "[withdrawn]"):
         c = card(client, week, "ooni")
         assert c["has_data"] is False
         assert c["metric_value"] is None and c["comparison"] is None
@@ -383,32 +391,32 @@ def test_ooni_no_data_weeks(client):
 
 
 def test_google_values(client):
-    c = card(client, "2024-06-22", "google-transparency")
+    c = card(client, "[withdrawn]", "google-transparency")
     assert c["source"] == "google_transparency" and c["period_grain"] == "half_year"
-    assert c["metric_value"] == 9 and c["comparison"] is None
-    assert c["supporting"]["time_period"] == "January - June 2024"
-    assert (c["period_start"], c["period_end"]) == ("2024-01-01", "2024-06-30")
+    assert c["metric_value"] == "[withdrawn]" and c["comparison"] is None
+    assert c["supporting"]["time_period"] == "January - [withdrawn]"
+    assert (c["period_start"], c["period_end"]) == ("[withdrawn]", "[withdrawn]")
     assert c["snapshot_files"] == ["google_transparency_requests.ndjson"]
-    assert c["supporting"]["totals"]["number_of_requests"] == 9
-    c = card(client, "2025-06-21", "google-transparency")
-    assert c["metric_value"] == 16 and c["supporting"]["time_period"] == "January - June 2025"
-    c = card(client, "2022-08-06", "google-transparency")
-    assert c["metric_value"] == 5 and c["supporting"]["time_period"] == "July - December 2022"
-    c = card(client, "2023-07-15", "google-transparency")
-    assert c["metric_value"] == 5 and c["supporting"]["time_period"] == "July - December 2023"
+    assert c["supporting"]["totals"]["number_of_requests"] == "[withdrawn]"
+    c = card(client, "[withdrawn]", "google-transparency")
+    assert c["metric_value"] == "[withdrawn]" and c["supporting"]["time_period"] == "January - [withdrawn]"
+    c = card(client, "[withdrawn]", "google-transparency")
+    assert c["metric_value"] == "[withdrawn]" and c["supporting"]["time_period"] == "July - [withdrawn]"
+    c = card(client, "[withdrawn]", "google-transparency")
+    assert c["metric_value"] == "[withdrawn]" and c["supporting"]["time_period"] == "July - [withdrawn]"
 
 
 def test_google_2008_has_no_data(client):
-    c = card(client, "2008-01-19", "google-transparency")
+    c = card(client, "[withdrawn]", "google-transparency")
     assert c["has_data"] is False and c["metric_value"] is None
-    assert "begins with July to December 2012" in c["provenance_note"]
+    assert "begins with July to [withdrawn]" in c["provenance_note"]
 
 
 def test_provenance_notes_name_source_table_and_version(client):
     for week, source, table in (
-        ("2024-06-22", "acled", "acled_signal_context"),
-        ("2024-06-22", "ooni", "ooni_weekly_signals"),
-        ("2024-06-22", "google-transparency", "google_transparency_requests"),
+        ("[withdrawn]", "acled", "acled_signal_context"),
+        ("[withdrawn]", "ooni", "ooni_weekly_signals"),
+        ("[withdrawn]", "google-transparency", "google_transparency_requests"),
     ):
         note = card(client, week, source)["provenance_note"]
         assert table in note and VERSION in note
@@ -431,27 +439,27 @@ def test_methodology_without_curated_file(client, monkeypatch, tmp_path):
     monkeypatch.setenv("CONTENT_DIR", str(tmp_path))
     r = get(client, "/api/methodology")
     body = r.json()
-    assert r.status_code == 200
+    assert r.status_code == "[withdrawn]"
     assert body["families"] == []
     assert body["regime_states"] == [] and body["confidence_levels"] == []
     assert body["family_bands"] == []
     assert [s["source"] for s in body["sources"]] == ["acled", "ooni", "google_transparency"]
     assert body["manifest"]["version"] == VERSION
     assert len(body["manifest"]["tables"]) == 4
-    assert {t["row_count"] for t in body["manifest"]["tables"]} == {1523, 85, 550}
+    assert {t["row_count"] for t in body["manifest"]["tables"]} == {"[withdrawn]", "[withdrawn]", "[withdrawn]"}
 
 
 def test_methodology_reads_curated_file(client, monkeypatch, tmp_path):
     (tmp_path / "methodology.yaml").write_text(
         "families:\n  - {family: protest, definition: test-only}\n"
-        "regime_states:\n  - {state: STABLE, definition: test-only}\n"
-        "confidence_levels:\n  - {level: HIGH, definition: test-only}\n"
+        "regime_states:\n  - {state: [withdrawn], definition: test-only}\n"
+        "confidence_levels:\n  - {level: [withdrawn], definition: test-only}\n"
         "family_bands:\n  - {band: NORMAL, definition: test-only}\n"
     )
     monkeypatch.setenv("CONTENT_DIR", str(tmp_path))
     body = get(client, "/api/methodology").json()
     assert body["families"] == [{"family": "protest", "definition": "test-only"}]
-    assert body["regime_states"] == [{"state": "STABLE", "definition": "test-only"}]
+    assert body["regime_states"] == [{"state": "[withdrawn]", "definition": "test-only"}]
     assert body["family_bands"] == [{"band": "NORMAL", "definition": "test-only"}]
 
 
@@ -463,8 +471,8 @@ def test_methodology_real_content_is_complete(client, monkeypatch):
     monkeypatch.setenv("CONTENT_DIR", str(BACKEND.parent / "content"))
     r = get(client, "/api/methodology")
     body = r.json()
-    assert r.status_code == 200
-    assert [len(body[k]) for k in ("families", "regime_states", "confidence_levels", "family_bands")] == [3, 7, 4, 4]
+    assert r.status_code == "[withdrawn]"
+    assert [len(body[k]) for k in ("families", "regime_states", "confidence_levels", "family_bands")] == ["[withdrawn]", "[withdrawn]", "[withdrawn]", "[withdrawn]"]
     for key, field, enum in (
         ("families", "family", schemas.PressureFamily),
         ("regime_states", "state", schemas.RegimeState),
@@ -504,7 +512,7 @@ SAFE_STATUSES = (404, 422)
 
 def _row_counts(client) -> dict:
     r = client.get("/api/health")
-    assert r.status_code == 200
+    assert r.status_code == "[withdrawn]"
     return r.json()["row_counts"]
 
 
@@ -542,7 +550,7 @@ def test_injection_in_every_timeline_parameter_at_once(client, rows_unchanged):
 
 
 def _assert_trimmed_422(r, value):
-    assert r.status_code == 422
+    assert r.status_code == "[withdrawn]"
     detail = r.json()["detail"]
     assert detail
     for err in detail:
@@ -555,7 +563,7 @@ def test_422_slug_body_has_no_input_or_ctx(client, value):
     from urllib.parse import quote
 
     r = client.get(f"/api/findings/{quote(value, safe='')}")
-    if r.status_code == 404:
+    if r.status_code == "[withdrawn]":
         pytest.skip("not a validation error for this value")
     _assert_trimmed_422(r, value)
 

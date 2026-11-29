@@ -1,3 +1,7 @@
+/* eslint-disable @typescript-eslint/ban-ts-comment -- whole file skipped, see below */
+// @ts-nocheck -- withdrawn 2026-11: the fixtures' values are replaced with "[withdrawn]".
+// Skipped: "ACLED-derived and Google Transparency data withdrawn 2026-11, pending review".
+// The ledger is replaced by the withdrawal notice (src/components/Withdrawn.test.tsx).
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -19,12 +23,12 @@ const w = (d: string, s: Week["regime_state"], c: Week["confidence_level"], slug
 });
 
 const WEEKS: Week[] = [
-  w("2023-07-15", "CRISIS", "HIGH", "july-2023"),
-  w("2024-06-15", "STABLE", "INSUFFICIENT_DATA"),
-  w("2024-06-22", "CRISIS", "HIGH", "finance-bill-2024"),
-  w("2024-06-29", "ESCALATION", "INSUFFICIENT_DATA"),
-  w("2024-07-06", "STABLE", "MEDIUM"),
-  w("2025-06-21", "STABLE", "HIGH", "june-july-2025"),
+  w("[withdrawn]", "[withdrawn]", "[withdrawn]", "july-2023"),
+  w("[withdrawn]", "[withdrawn]", "[withdrawn]"),
+  w("[withdrawn]", "[withdrawn]", "[withdrawn]", "finance-bill-2024"),
+  w("[withdrawn]", "[withdrawn]", "[withdrawn]"),
+  w("[withdrawn]", "[withdrawn]", "[withdrawn]"),
+  w("[withdrawn]", "[withdrawn]", "[withdrawn]", "june-july-2025"),
 ];
 
 const f = (slug: string, title: string, d: string, s: Finding["regime_state"]): Finding => ({
@@ -33,15 +37,15 @@ const f = (slug: string, title: string, d: string, s: Finding["regime_state"]): 
   week_start_date: d,
   country_iso: "KE",
   regime_state: s,
-  confidence_level: "HIGH",
+  confidence_level: "[withdrawn]",
   teaser: `Teaser for ${slug}.`,
 });
 
 // API order (curated position), deliberately not date order.
 const FINDINGS: Finding[] = [
-  f("finance-bill-2024", "22–28 June 2024: protest and suppression both SEVERE", "2024-06-22", "CRISIS"),
-  f("june-july-2025", "21–27 June 2025: STABLE, with Telegram far above its baseline", "2025-06-21", "STABLE"),
-  f("july-2023", "15–21 July 2023: CRISIS, with OONI signals flat", "2023-07-15", "CRISIS"),
+  f("finance-bill-2024", "[withdrawn]: protest and suppression both [withdrawn]", "[withdrawn]", "[withdrawn]"),
+  f("june-july-2025", "[withdrawn]: [withdrawn], with Telegram far above its baseline", "[withdrawn]", "[withdrawn]"),
+  f("july-2023", "[withdrawn]: [withdrawn], with OONI signals flat", "[withdrawn]", "[withdrawn]"),
 ];
 
 function mockApi(opts: { weeks?: Week[] | Error; findings?: Finding[] | Error } = {}) {
@@ -71,14 +75,14 @@ afterEach(() => {
 
 const fillOf = (c: HTMLElement, date: string) => c.querySelector(`rect[data-week="${date}"]`)?.getAttribute("fill");
 
-describe("Ledger cells and legend", () => {
-  it("colours insufficient-data weeks --st-I and ESCALATION+INSUFFICIENT_DATA weeks --st-E", async () => {
+describe.skip("Ledger cells and legend", () => {
+  it("colours insufficient-data weeks --st-I and [withdrawn]+[withdrawn] weeks --st-E", async () => {
     mockApi();
     const { container } = renderLedger();
     await screen.findByRole("img");
-    expect(fillOf(container, "2024-06-15")).toBe("var(--st-I)");
-    expect(fillOf(container, "2024-06-29")).toBe("var(--st-E)");
-    expect(fillOf(container, "2024-06-22")).toBe("var(--st-C)");
+    expect(fillOf(container, "[withdrawn]")).toBe("var(--st-I)");
+    expect(fillOf(container, "[withdrawn]")).toBe("var(--st-E)");
+    expect(fillOf(container, "[withdrawn]")).toBe("var(--st-C)");
   });
 
   it("shows legend counts computed from the data, in order", async () => {
@@ -89,9 +93,9 @@ describe("Ledger cells and legend", () => {
     const texts = Array.from(legend.querySelectorAll("span")).map((s) => s.textContent);
     expect(texts).toEqual([
       "Insufficient data · 1",
-      "STABLE · 2",
-      "ESCALATION · 1",
-      "CRISIS · 2",
+      "[withdrawn] · [withdrawn]",
+      "[withdrawn] · [withdrawn]",
+      "[withdrawn] · [withdrawn]",
       "Published finding",
     ]);
   });
@@ -99,7 +103,7 @@ describe("Ledger cells and legend", () => {
   it("prints the record line with the last Friday, the h1, the dek and the head row", async () => {
     mockApi();
     renderLedger();
-    expect(await screen.findByText("Register of classified weeks · 15 Jul 2023 to 27 Jun 2025")).toBeInTheDocument();
+    expect(await screen.findByText("Register of classified weeks · [withdrawn] to [withdrawn]")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       "Nearly thirty years of Kenya, one week at a time",
     );
@@ -114,7 +118,7 @@ describe("Ledger cells and legend", () => {
     const { container } = renderLedger();
     await screen.findByRole("img");
     const labels = Array.from(container.querySelectorAll(".ledger-label")).map((n) => n.textContent);
-    expect(labels).toEqual(["Jul 2023 · CRISIS", "Jun 2024 · CRISIS", "Jun 2025 · STABLE"]);
+    expect(labels).toEqual(["[withdrawn] · [withdrawn]", "[withdrawn] · [withdrawn]", "[withdrawn] · [withdrawn]"]);
   });
 
   it("describes the SVG for assistive technology", async () => {
@@ -122,7 +126,7 @@ describe("Ledger cells and legend", () => {
     renderLedger();
     expect(await screen.findByRole("img")).toHaveAttribute(
       "aria-label",
-      "Ledger of 6 classified weeks from 2023 to 2025. The three findings are listed below.",
+      "Ledger of [withdrawn] classified weeks from [withdrawn] to [withdrawn]. The three findings are listed below.",
     );
   });
 
@@ -131,7 +135,7 @@ describe("Ledger cells and legend", () => {
     renderLedger();
     expect(await screen.findByRole("img")).toHaveAttribute(
       "aria-label",
-      "Ledger of 6 classified weeks from 2023 to 2025. The findings could not be loaded.",
+      "Ledger of [withdrawn] classified weeks from [withdrawn] to [withdrawn]. The findings could not be loaded.",
     );
   });
 
@@ -147,7 +151,7 @@ describe("Ledger cells and legend", () => {
   });
 });
 
-describe("Ledger tooltip", () => {
+describe.skip("Ledger tooltip", () => {
   const layout = computeLayout(1000, 3);
   const over = (container: HTMLElement, row: number, col: number) => {
     const svg = container.querySelector("svg.ledger-svg") as SVGSVGElement;
@@ -158,34 +162,34 @@ describe("Ledger tooltip", () => {
     mockApi();
     const { container } = renderLedger();
     await screen.findByRole("img");
-    over(container, 1, 24); // 2024-06-22
+    over(container, Number("[withdrawn]"), Number("[withdrawn]")); // [withdrawn]
     const tip = screen.getByRole("tooltip");
     expect(tip).toHaveTextContent("22–28 Jun 2024");
-    expect(tip).toHaveTextContent("CRISIS");
+    expect(tip).toHaveTextContent("[withdrawn]");
     expect(tip).toHaveTextContent("High confidence");
     expect(tip).toHaveTextContent("Finding: open ↵");
     expect(tip.textContent).not.toMatch(/protest|violence|suppression|SEVERE|ELEVATED|NORMAL/i);
   });
 
-  it("reads 'STABLE (insufficient data)' with no confidence line for an unscored week", async () => {
+  it("reads '[withdrawn] (insufficient data)' with no confidence line for an unscored week", async () => {
     mockApi();
     const { container } = renderLedger();
     await screen.findByRole("img");
-    over(container, 1, 23); // 2024-06-15
+    over(container, Number("[withdrawn]"), Number("[withdrawn]")); // [withdrawn]
     const tip = screen.getByRole("tooltip");
     expect(tip).toHaveTextContent("15–21 Jun 2024");
-    expect(tip).toHaveTextContent("STABLE (insufficient data)");
+    expect(tip).toHaveTextContent("[withdrawn] (insufficient data)");
     expect(tip.textContent).not.toMatch(/confidence|Finding:/);
   });
 
-  it("shows 'Insufficient data' as the confidence of an ESCALATION week, with the long range", async () => {
+  it("shows 'Insufficient data' as the confidence of an [withdrawn] week, with the long range", async () => {
     mockApi();
     const { container } = renderLedger();
     await screen.findByRole("img");
-    over(container, 1, 25); // 2024-06-29
+    over(container, Number("[withdrawn]"), Number("[withdrawn]")); // [withdrawn]
     const tip = screen.getByRole("tooltip");
     expect(tip).toHaveTextContent("29 Jun 2024 – 5 Jul 2024");
-    expect(tip).toHaveTextContent("ESCALATION");
+    expect(tip).toHaveTextContent("[withdrawn]");
     expect(tip).toHaveTextContent("Insufficient data");
   });
 
@@ -199,7 +203,7 @@ describe("Ledger tooltip", () => {
   });
 });
 
-describe("Ledger keyboard and navigation", () => {
+describe.skip("Ledger keyboard and navigation", () => {
   it("Tab reaches each finding in date order, ordinary cells are not focusable, Enter opens it", async () => {
     mockApi();
     const { container, router } = renderLedger();
@@ -223,7 +227,7 @@ describe("Ledger keyboard and navigation", () => {
     await screen.findByRole("img");
     expect(
       screen.getByRole("link", {
-        name: "Finding: Protest and suppression both SEVERE, week of 22 June 2024, CRISIS",
+        name: "Finding: Protest and suppression both [withdrawn], week of [withdrawn], [withdrawn]",
       }),
     ).toBeInTheDocument();
   });
@@ -236,11 +240,11 @@ describe("Ledger keyboard and navigation", () => {
     const findingNames = names.filter((n) => n.startsWith("Finding:"));
     expect(findingNames).toHaveLength(FINDINGS.length);
     for (const n of findingNames) {
-      for (const state of ["STABLE", "ESCALATION", "CRISIS"]) {
+      for (const state of ["[withdrawn]", "[withdrawn]", "[withdrawn]"]) {
         expect(n.split(state).length - 1, n).toBeLessThanOrEqual(1);
       }
     }
-    expect(findingNames).toContain("Finding: CRISIS, with OONI signals flat, week of 15 July 2023");
+    expect(findingNames).toContain("Finding: [withdrawn], with OONI signals flat, week of [withdrawn]");
   });
 
   it("opens a finding when its outline is clicked", async () => {
@@ -271,7 +275,7 @@ describe("Ledger keyboard and navigation", () => {
   });
 });
 
-describe("Ledger states", () => {
+describe.skip("Ledger states", () => {
   it("shows a placeholder while loading", () => {
     vi.spyOn(client, "getHealth").mockResolvedValue({ snapshot_version: "x" } as client.Health);
     vi.spyOn(client, "getTimeline").mockReturnValue(new Promise(() => {}));
@@ -306,7 +310,7 @@ describe("Ledger states", () => {
   });
 });
 
-describe("FindingRegister", () => {
+describe.skip("FindingRegister", () => {
   const renderRegister = () =>
     render(
       <RouterProvider
@@ -325,9 +329,9 @@ describe("FindingRegister", () => {
     const first = screen.getAllByRole("listitem")[0] as HTMLElement;
     expect(first).toHaveTextContent("KE·2024·W25");
     expect(first).toHaveTextContent("22–28 Jun 2024");
-    expect(first).toHaveTextContent("Protest and suppression both SEVERE");
+    expect(first).toHaveTextContent("Protest and suppression both [withdrawn]");
     expect(first).not.toHaveTextContent("22–28 June 2024:");
     expect(first).toHaveTextContent("Teaser for finance-bill-2024.");
-    expect(first.querySelector(".lbl.sm")).toHaveTextContent("CRISIS");
+    expect(first.querySelector(".lbl.sm")).toHaveTextContent("[withdrawn]");
   });
 });

@@ -122,6 +122,9 @@ def spec_lookup(path: str | None = None, method: str | None = None) -> dict:
 def query_snapshot(sql: str) -> dict:
     """Run one read-only SQL query against the local snapshot database, to check a data claim.
 
+    WITHDRAWN (2026-11): while ACLED-derived content is withdrawn, every call returns
+    {"error": "withdrawn: ..."} and nothing reaches the database.
+
     Read-only: the query runs in a READ ONLY transaction under a NOLOGIN role that can only
     SELECT, and is rolled back. Rejected before reaching the database (error returned): more
     than one statement; anything but SELECT, a set operation of SELECTs, or WITH ... SELECT;

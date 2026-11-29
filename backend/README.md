@@ -1,5 +1,15 @@
 # backend
 
+> **Withdrawn (November 2026).** `app/config.py` holds two flags, `ACLED_CONTENT_ENABLED` and `GOOGLE_TRANSPARENCY_PUBLIC`. Both are off unless the environment variable of the same name is `1`. While they are off:
+>
+> - the seed neither verifies nor loads `regime_weeks`, `acled_signal_context` or `google_transparency_requests`, whether or not the files are present, empties those tables and deletes all findings;
+> - the seed stores the manifest without those entries, their attribution or the finding anchors;
+> - `/api/timeline`, `/api/findings`, `/api/findings/{slug}` and the three evidence routes answer 410 `Withdrawn`;
+> - `/api/methodology` lists only OONI and leaves out CLIO's classifier definitions;
+> - `/api/health` counts only the published tables.
+>
+> Tests that depend on the withdrawn data are skipped with the withdrawal reason. `tests/unit/test_withdrawal.py` covers the gate.
+
 The Postgres 16 schema (SQLAlchemy 2.0 models, Alembic migrations), the seed step that loads
 `data/snapshot/` and, when it exists, `content/`, and the read-only FastAPI app that serves the eight
 `/api` operations of `openapi.yaml` (v0.7.0).

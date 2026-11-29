@@ -1,7 +1,15 @@
 {
+  "disabledMcpjsonServers": ["findings-explorer-tools"],
   "permissions": {
     "deny": [
       "Edit(/data/snapshot/**)",
+      "Read(/data/snapshot/**)",
+      "Read(/backend/tests/fixtures/snapshot/**)",
+      "Read(/backend/tests/fixtures/content_evidence/**)",
+      "Read(/content/findings/**)",
+      "Read(/content/drafts/**)",
+      "Read(/docs/reviews/**)",
+      "mcp__findings-explorer-tools__query_snapshot",
       "Bash(git commit:*)",
       "Bash(git push:*)",
       "Bash(git pull:*)",

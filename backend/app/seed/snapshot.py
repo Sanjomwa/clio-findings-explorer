@@ -22,6 +22,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import DeclarativeBase
 
+from app.config import withdrawn_files
 from app.db.models import (
     AcledSignalContext,
     Finding,
@@ -34,6 +35,12 @@ from app.db.models import (
 from app.seed import SeedError
 
 MANIFEST_NAME = "MANIFEST.json"
+
+# Manifest attribution keys and the snapshot files they describe (for the withdrawal filter).
+ATTRIBUTION_FILES = {
+    "acled": ("regime_weeks.ndjson", "acled_signal_context.ndjson"),
+    "google_transparency": ("google_transparency_requests.ndjson",),
+}
 
 # manifest file name -> model. The table name is the file name minus ".ndjson".
 FILE_MODELS: dict[str, type[DeclarativeBase]] = {
@@ -55,6 +62,27 @@ class Manifest:
     @property
     def tables(self) -> list[dict[str, Any]]:
         return self.data["tables"]
+
+    @property
+    def published_tables(self) -> list[dict[str, Any]]:
+        """Manifest tables minus the withdrawn ones (app.config): never verified or loaded."""
+        withdrawn = withdrawn_files()
+        return [t for t in self.tables if t["file"] not in withdrawn]
+
+    def published_data(self) -> dict[str, Any]:
+        """The manifest as stored in snapshot_meta: withdrawn tables, their attribution and
+        (while ACLED content is withdrawn) the finding anchors are left out."""
+        withdrawn = withdrawn_files()
+        data = {k: v for k, v in self.data.items() if k != "tables"}
+        data["tables"] = self.published_tables
+        data["attribution"] = {
+            source: value
+            for source, value in self.data["attribution"].items()
+            if not set(ATTRIBUTION_FILES.get(source, ())) & withdrawn
+        }
+        if "regime_weeks.ndjson" in withdrawn:
+            data.pop("finding_anchors", None)
+        return data
 
 
 def parse_timestamp(value: str) -> datetime:
@@ -87,7 +115,10 @@ def verify_snapshot(snapshot_dir: Path, manifest: Manifest) -> None:
     listed = {t["file"] for t in manifest.tables}
     for name in sorted(listed - FILE_MODELS.keys()):
         problems.append(f"{name}: listed in the manifest but the seed has no table for it")
+    withdrawn = withdrawn_files()
     for table in manifest.tables:
+        if table["file"] in withdrawn:  # withdrawn 2026-11: neither checked nor required
+            continue
         path = snapshot_dir / table["file"]
         if not path.is_file():
             problems.append(f"{table['file']}: listed in the manifest but missing")
@@ -175,15 +206,19 @@ def already_loaded(conn: Connection, manifest: Manifest) -> bool:
     if version != manifest.version:
         return False
     stored = dict(conn.execute(select(SnapshotTable.file, SnapshotTable.sha256)).all())
-    return stored == {t["file"]: t["sha256"] for t in manifest.tables}
+    return stored == {t["file"]: t["sha256"] for t in manifest.published_tables}
 
 
 def load_snapshot(conn: Connection, snapshot_dir: Path, manifest: Manifest) -> dict[str, int]:
     """Reload the snapshot inside the caller's transaction. Returns rows per table."""
-    data = {t["file"]: read_rows(snapshot_dir, t["file"]) for t in manifest.tables}
+    data = {t["file"]: read_rows(snapshot_dir, t["file"]) for t in manifest.published_tables}
+
+    if "regime_weeks.ndjson" in withdrawn_files():
+        # ACLED-derived content withdrawn: findings (and, by cascade, caveats) go with it.
+        conn.execute(delete(Finding))
 
     # Findings point at regime weeks; refuse a reload that would orphan one.
-    kept = {(r["iso2"], r["week_start_date"]) for r in data["regime_weeks.ndjson"]}
+    kept = {(r["iso2"], r["week_start_date"]) for r in data.get("regime_weeks.ndjson", [])}
     orphans = [
         f"{slug} ({iso2} {week})"
         for slug, iso2, week in conn.execute(
@@ -212,7 +247,7 @@ def load_snapshot(conn: Connection, snapshot_dir: Path, manifest: Manifest) -> d
             acled_access_date=date.fromisoformat(
                 manifest.data["attribution"]["acled"]["access_date"]
             ),
-            manifest=manifest.data,
+            manifest=manifest.published_data(),
         )
     )
     conn.execute(
@@ -226,12 +261,12 @@ def load_snapshot(conn: Connection, snapshot_dir: Path, manifest: Manifest) -> d
                 "sha256": t["sha256"],
                 "exported_at": parse_timestamp(t["exported_at"]),
             }
-            for t in manifest.tables
+            for t in manifest.published_tables
         ],
     )
 
     counts: dict[str, int] = {}
-    for table in manifest.tables:
+    for table in manifest.published_tables:
         model = FILE_MODELS[table["file"]]
         actual = conn.execute(select(func.count()).select_from(model)).scalar_one()
         if actual != table["row_count"]:

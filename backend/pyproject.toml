@@ -10,11 +10,11 @@ dependencies = [
     "pyyaml",
     "fastapi>=0.143.0",
     "uvicorn>=0.54.0",
-    "opentelemetry-api==1.45.1",
-    "opentelemetry-sdk==1.45.1",
-    "opentelemetry-exporter-otlp-proto-http==1.45.1",
-    "opentelemetry-instrumentation-fastapi==0.66b1",
-    "opentelemetry-instrumentation-psycopg==0.66b1",
+    "opentelemetry-api==1.45.2",
+    "opentelemetry-sdk==1.45.2",
+    "opentelemetry-exporter-otlp-proto-http==1.45.2",
+    "opentelemetry-instrumentation-fastapi==0.66b2",
+    "opentelemetry-instrumentation-psycopg==0.66b2",
 ]
 
 [dependency-groups]
@@ -43,4 +43,12 @@ select = ["E", "F", "I", "UP", "B", "S"]
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["E501", "S101"]  # S101: tests are assertions
 # Test table names come from the COUNTS dict in the file, not from input.
-"tests/integration/test_seed.py" = ["S608"]
+"tests/integration/test_seed.py" = ["S608", "E402"]
+# Withdrawn 2026-11: these modules skip at the top, above their imports.
+"tests/unit/test_snapshot.py" = ["E402"]
+"tests/unit/test_content_dates.py" = ["E402"]
+"tests/integration/test_api.py" = ["E402", "F601", "B033"]  # values replaced with "[withdrawn]"
+"tests/integration/test_traceability.py" = ["E402"]
+"tests/integration/test_reader_login.py" = ["E402"]
+"tests/integration/test_telemetry_db.py" = ["E402"]
+"tests/integration/test_constraints.py" = ["E402"]

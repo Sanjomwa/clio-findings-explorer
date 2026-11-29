@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: CLIO Findings Explorer API
-  version: 0.7.0
+  version: 0.8.0
   summary: Read-only API for curated Kenya civil-liberties findings.
   description: |
     Contract for the CLIO Findings Explorer backend. This file is hand-authored and is the
@@ -10,6 +10,14 @@ info:
 
     All endpoints are read-only and need no authentication. Data comes from a versioned,
     committed snapshot of CLIO output loaded into Postgres. The API never calls BigQuery.
+
+    v0.8.0 (2026-11-29): ACLED-derived content and Google Transparency data are withdrawn
+    while CLIO's use of ACLED data is reviewed. While withdrawn, `/api/timeline`,
+    `/api/findings`, `/api/findings/{slug}` and all three evidence operations answer 410
+    (`Withdrawn`) for any well-formed request; a malformed parameter still answers 422.
+    `/api/methodology` then lists only the OONI source and the OONI snapshot table, with empty
+    `families`, `regime_states`, `confidence_levels` and `family_bands`, and `/api/health`
+    counts only the tables still published.
 
     v0.7.0 (2026-10-15): `FindingDetail` gains required `teaser` and `position` and an optional `key_phrase`; the OONI card's fixed `note` is reworded.
 
@@ -111,6 +119,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/TimelineResponse"
+        "410":
+          $ref: "#/components/responses/Withdrawn"
         "422":
           $ref: "#/components/responses/ValidationError"
         "503":
@@ -130,6 +140,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FindingListResponse"
+        "410":
+          $ref: "#/components/responses/Withdrawn"
         "503":
           $ref: "#/components/responses/NoSnapshot"
   /api/findings/{slug}:
@@ -151,6 +163,8 @@ paths:
                 $ref: "#/components/schemas/FindingDetailResponse"
         "404":
           $ref: "#/components/responses/NotFound"
+        "410":
+          $ref: "#/components/responses/Withdrawn"
         "422":
           $ref: "#/components/responses/ValidationError"
         "503":
@@ -188,6 +202,8 @@ paths:
                 $ref: "#/components/schemas/EvidenceCardResponse"
         "404":
           $ref: "#/components/responses/NotFound"
+        "410":
+          $ref: "#/components/responses/Withdrawn"
         "422":
           $ref: "#/components/responses/ValidationError"
         "503":
@@ -226,6 +242,8 @@ paths:
                 $ref: "#/components/schemas/EvidenceCardResponse"
         "404":
           $ref: "#/components/responses/NotFound"
+        "410":
+          $ref: "#/components/responses/Withdrawn"
         "422":
           $ref: "#/components/responses/ValidationError"
         "503":
@@ -262,6 +280,8 @@ paths:
                 $ref: "#/components/schemas/EvidenceCardResponse"
         "404":
           $ref: "#/components/responses/NotFound"
+        "410":
+          $ref: "#/components/responses/Withdrawn"
         "422":
           $ref: "#/components/responses/ValidationError"
         "503":
@@ -302,6 +322,16 @@ components:
             $ref: "#/components/schemas/Error"
     NoSnapshot:
       description: No snapshot is loaded.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Withdrawn:
+      description: |
+        The data behind this operation is withdrawn: ACLED-derived content (the regime
+        classification, the findings and their evidence) while CLIO's use of ACLED data is
+        reviewed, or Google Transparency data, which is no longer published. `detail` starts
+        with "Withdrawn".
       content:
         application/json:
           schema:

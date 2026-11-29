@@ -1,3 +1,4 @@
+import pytest
 from sqlalchemy import inspect, text
 
 from alembic import command
@@ -53,6 +54,9 @@ def _grants(engine):
         ).scalar_one()
 
 
+@pytest.mark.skip(
+    reason="ACLED-derived and Google Transparency data withdrawn 2026-11, pending review"
+)
 def test_snapshot_reader_role(seeded_engine):
     import pytest
     from sqlalchemy.exc import DBAPIError
@@ -75,7 +79,7 @@ def test_snapshot_reader_role(seeded_engine):
             finally:
                 conn.rollback()
 
-    assert as_reader("SELECT count(*) FROM regime_weeks")[0][0] == 1523
+    assert as_reader("SELECT count(*) FROM regime_weeks")["[withdrawn]"]["[withdrawn]"] == "[withdrawn]"
     assert as_reader("SELECT count(*) FROM alembic_version")[0][0] == 1
     with pytest.raises(DBAPIError, match="permission denied"):
         as_reader("INSERT INTO snapshot_meta SELECT * FROM snapshot_meta")

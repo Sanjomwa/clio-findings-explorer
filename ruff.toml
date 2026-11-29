@@ -29,3 +29,5 @@ select = ["E", "F", "I", "UP", "B", "S"]
 "ops/tests/test_oncall_actor.py" = ["S105", "S108"]
 # Spawns the receiver script with sys.executable and a fixed argv (no shell).
 "ops/tests/test_oncall_receiver.py" = ["S603"]
+# Withdrawn 2026-11: this module skips at the top, above its imports.
+"mcp-server/tests/test_query_snapshot_integration.py" = ["E402"]

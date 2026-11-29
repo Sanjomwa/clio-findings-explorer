@@ -4,6 +4,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import OperationalError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.config import withdrawn_files
 from app.db.models import (
     AcledSignalContext,
     Finding,
@@ -58,6 +59,7 @@ def _health(session: Session):
     counts = {
         m.__tablename__: session.execute(select(func.count()).select_from(m)).scalar_one()
         for m in COUNTED
+        if f"{m.__tablename__}.ndjson" not in withdrawn_files()  # withdrawn 2026-11: not counted
     }
     if version is None:
         return _degraded("reachable", migration_head=head, row_counts=counts)

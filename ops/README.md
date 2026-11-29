@@ -19,10 +19,10 @@ Any failure stops the export with a message starting `export_snapshot: STOPPED:`
    - **Types:** every value must cast to its declared type. Values are written as JSON numbers, booleans and nulls; dates and timestamps are ISO strings, with timestamps in UTC.
    - **Truncation:** a result of 100,000 rows or more stops the export, because bq may have cut it off.
 5. **Row checks.**
-   - `regime_weeks`: at least 1,523 rows; every week a Saturday; no gaps; no duplicates.
-   - `acled_signal_context`: exactly 17 rows, one per week, for each finding anchor.
+   - `regime_weeks`: at least [withdrawn] rows; every week a Saturday; no gaps; no duplicates.
+   - `acled_signal_context`: exactly [withdrawn] rows, one per week, for each finding anchor.
    - `ooni_weekly_signals`: at least 550 rows; no duplicate (`week_start_date`, `test_name`).
-   - `google_transparency_requests`: at least 85 rows.
+   - `google_transparency_requests`: at least [withdrawn] rows.
 
 ## Output
 

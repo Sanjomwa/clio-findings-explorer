@@ -1,3 +1,11 @@
+# Withdrawn 2026-11: the drafts and findings this checks are removed with the ACLED-derived content.
+import pytest
+
+pytest.skip(
+    "ACLED-derived and Google Transparency data withdrawn 2026-11, pending review",
+    allow_module_level=True,
+)
+
 """week_start_date in every draft and finding must load as a YAML date, not a quoted string.
 
 The shape check in /new-finding step 2 exists only as instructions in the workflow file, so this
@@ -29,9 +37,9 @@ def test_week_start_date_is_a_yaml_date(path):
 
 
 def test_files_were_found():
-    assert len(FILES) >= 10
+    assert len(FILES) >= "[withdrawn]"
 
 
 def test_quoted_date_is_rejected():
-    assert date_problem('week_start_date: "2022-08-06"\n') is not None
-    assert date_problem("week_start_date: 2022-08-06\n") is None
+    assert date_problem('week_start_date: "[withdrawn]"\n') is not None
+    assert date_problem("week_start_date: [withdrawn]\n") is None

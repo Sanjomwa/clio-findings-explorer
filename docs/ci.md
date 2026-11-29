@@ -1,5 +1,11 @@
 # Continuous integration
 
+> **Withdrawn (November 2026).** The ACLED-derived and Google Transparency data is withdrawn, so:
+>
+> - The **integration** job's MCP step accepts only skips that carry the withdrawal reason (`withdrawn 2026-11`); any other skip still fails.
+> - **compose-smoke** no longer prints `/api/health` to the log. It checks that `/api/timeline` answers 410 `Withdrawn` and that `row_counts` lists no withdrawn table. The classified-week count check is retired.
+> - Tests that depend on the withdrawn data are skipped with the reason `ACLED-derived and Google Transparency data withdrawn 2026-11, pending review`.
+
 For the whole pipeline, from pull request to production, see [ci-cd.md](ci-cd.md). This page is the job-level detail.
 
 Two workflows check the code. `.github/workflows/ci.yml` runs every test suite and check in the repository; `.github/workflows/codeql.yml` does code scanning (see [CodeQL](#codeql)). `ci.yml` runs on push to `main`, on every pull request and on manual dispatch. It needs **no secrets**: the Postgres service and the compose stack use the local-only placeholder values from `.env.example` (`clio` / `clio-local-only` / `clio_findings`) on a throwaway runner. There is no deploy job in this workflow; deployment is the separate `deploy.yml`, which runs after this one passes on `main` (see [deploy.md](deploy.md)).

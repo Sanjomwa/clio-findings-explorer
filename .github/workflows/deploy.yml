@@ -26,10 +26,14 @@ env:
 
 jobs:
   deploy-dev:
+    # Withdrawn 2026-11: deploys are paused (each deploy re-adds public access with
+    # --allow-unauthenticated and reseeds the database) until the repository variable
+    # CFE_DEPLOY_ENABLED is set to 'true'. It is deliberately unset.
     if: >-
       github.event_name == 'workflow_run'
       && github.event.workflow_run.conclusion == 'success'
       && github.event.workflow_run.event == 'push'
+      && vars.CFE_DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     environment: dev
@@ -101,7 +105,12 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   promote-production:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    # Withdrawn 2026-11: paused like deploy-dev, until CFE_DEPLOY_ENABLED is 'true'.
+    # if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    if: >-
+      github.event_name == 'workflow_dispatch'
+      && github.ref == 'refs/heads/main'
+      && vars.CFE_DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     environment: production

@@ -4,6 +4,7 @@ import os
 import sys
 from pathlib import Path
 
+from app.config import acled_content_enabled
 from app.db.session import make_engine
 from app.seed import SeedError
 from app.seed.content import load_content, sync_findings
@@ -16,20 +17,26 @@ def run(snapshot_dir: Path, content_dir: Path, engine=None) -> list[str]:
     """Seed the database. Returns the summary lines. Raises SeedError; nothing is written then."""
     manifest = load_manifest(snapshot_dir)
     verify_snapshot(snapshot_dir, manifest)  # before any database work
-    docs = load_content(content_dir)  # also validated before any database work
+    acled_on = acled_content_enabled()
+    # Findings rest on ACLED-classified weeks: while withdrawn, content/ is not read at all.
+    docs = load_content(content_dir) if acled_on else []  # validated before any database work
 
     lines = [f"snapshot version: {manifest.version}"]
     engine = engine or make_engine()
     with engine.begin() as conn:  # one transaction: commit on success, roll back on any error
         if already_loaded(conn, manifest):
             lines.append("snapshot already loaded")
-            counts = {t["file"].removesuffix(".ndjson"): t["row_count"] for t in manifest.tables}
+            counts = {
+                t["file"].removesuffix(".ndjson"): t["row_count"] for t in manifest.published_tables
+            }
         else:
             counts = load_snapshot(conn, snapshot_dir, manifest)
             lines.append("snapshot loaded")
         for table, count in counts.items():
             lines.append(f"  {table}: {count} rows")
-        if docs is None:
+        if not acled_on:
+            lines.append(f"findings withdrawn: {sync_findings(conn, [])} findings loaded")
+        elif docs is None:
             lines.append("no content/ directory: 0 findings")
         else:
             lines.append(f"findings loaded: {sync_findings(conn, docs)}")

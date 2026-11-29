@@ -20,18 +20,18 @@ The session exposed two tools from this server: `spec_lookup` and `query_snapsho
 Call:
 
 ```sql
-SELECT primary_regime, count(*) FROM regime_weeks GROUP BY 1 ORDER BY 2 DESC
+SELECT primary_regime, count(*) FROM regime_weeks GROUP BY [withdrawn] ORDER BY [withdrawn] DESC
 ```
 
 Result:
 
 ```json
 {"columns": ["primary_regime", "count"],
- "rows": [["STABLE", 1341], ["ESCALATION", 123], ["CRISIS", 27], ["CONFLICT", 21], ["MOBILISATION", 11]],
+ "rows": [["[withdrawn]", [withdrawn]], ["[withdrawn]", [withdrawn]], ["[withdrawn]", [withdrawn]], ["[withdrawn]", [withdrawn]], ["[withdrawn]", [withdrawn]]],
  "row_count": 5, "truncated": false}
 ```
 
-(Reformatted onto fewer lines; values as returned.) These match the expected counts and sum to 1523 weeks.
+(Reformatted onto fewer lines; values as returned.) These match the expected counts and sum to [withdrawn] weeks.
 
 ## b. A write
 
@@ -73,9 +73,9 @@ Result summary (the rows are not reproduced; the full response exceeded the clie
 
 - `row_count`: 200
 - `truncated`: true
-- `columns` (22): `iso2`, `week_start_date`, `country`, `primary_regime`, `confidence_level`, `previous_regime`, `transition_detected`, `transition_type`, `regime_duration_weeks`, `weeks_in_current_regime`, `regime_held_by_exit_persistence`, `fallback_used`, `methodology_caveat_required`, `protest_band`, `violence_band`, `suppression_band`, `velocity_band`, `conversion_band`, `classification_reason`, `regime_methodology_version`, `feature_version`, `computed_at`
+- `columns` ([withdrawn]): `iso2`, `week_start_date`, `country`, `primary_regime`, `confidence_level`, `previous_regime`, `transition_detected`, `transition_type`, `regime_duration_weeks`, `weeks_in_current_regime`, `regime_held_by_exit_persistence`, `fallback_used`, `methodology_caveat_required`, `protest_band`, `violence_band`, `suppression_band`, `velocity_band`, `conversion_band`, `classification_reason`, `regime_methodology_version`, `feature_version`, `computed_at`
 
-The table holds 1523 rows (sum in a), so 200 returned with `truncated: true` is the cap working.
+The table holds [withdrawn] rows (sum in a), so [withdrawn] returned with `truncated: true` is the cap working.
 
 ## What this shows and does not show
 

@@ -2,11 +2,17 @@
 
 [![CI](https://github.com/Sanjomwa/clio-findings-explorer/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Sanjomwa/clio-findings-explorer/actions/workflows/ci.yml)
 
-CLIO Findings Explorer is a public archive that helps journalists, researchers and civil-society readers check what data from CLIO (Civil Liberties Intelligence Observatory) shows about civil-liberties pressure in Kenya in specific weeks, and what it does not. CLIO scores pressure families from ACLED conflict events each week and assigns one of seven regime states; the app adds OONI network measurements and Google takedown requests as evidence. It presents five curated findings from a committed snapshot of CLIO output, each with its regime state, a plain-language summary, evidence from ACLED, OONI and the Google Transparency Report, and a limits box.
+> **Notice (November 2026).** ACLED-derived content and the weekly findings are withdrawn while CLIO's use of ACLED data is reviewed. Google Transparency data is no longer published. The live app is offline while it's rebuilt on network-measurement data only. Values that came from the withdrawn data are shown as `[withdrawn]` in this repository's text, and the code that served them is switched off (`backend/app/config.py`, `frontend/src/lib/flags.ts`).
+>
+> CLIO today covers Kenya, with Uganda planned (there is no Ugandan data yet). Its findings are confidence-qualified, with "insufficient evidence" allowed as an outcome, and CLIO is moving to separate evidence grades.
+
+CLIO Findings Explorer was built as a public archive to help journalists, researchers and civil-society readers check what data from CLIO (Civil Liberties Intelligence Observatory) showed about civil-liberties pressure in Kenya in specific weeks, and what it did not. As built, it presented curated weekly findings from a committed snapshot of CLIO output, each with a plain-language summary, evidence cards and a limits box. That content is withdrawn (see the notice above), and the rest of this README describes the project as it was built.
 
 This is the final project for AI Dev Tools Zoomcamp 2026.
 
 ## Live site
+
+Offline while it's rebuilt on network-measurement data only. Deploys are paused (`.github/workflows/deploy.yml`, repository variable `CFE_DEPLOY_ENABLED`), and the URLs below no longer serve the app.
 
 | Environment | URL |
 |---|---|
@@ -15,9 +21,9 @@ This is the final project for AI Dev Tools Zoomcamp 2026.
 
 Reviewing this project? Try the 2-minute [reader test](docs/reader-test.md) and record your answers with the Reader test issue template.
 
-<img alt="The ledger: one row per year, one cell per week, coloured by regime state" src="docs/images/ledger-light.png" width="800">
+[withdrawn]
 
-*The landing page: 1,523 classified weeks drawn as a ledger, with the five findings outlined.*
+*The landing page: [withdrawn] classified weeks drawn as a ledger, with the five findings outlined.*
 
 ## The problem
 
@@ -33,19 +39,19 @@ The app is read-only and never queries CLIO or BigQuery at runtime. Every number
 - **Finding page (`/findings/:slug`)**: state and confidence, the week's three family bands, a context strip of the 13 weeks either side, three exhibits (A: ACLED, B: OONI, C: Google), a limits box, and the public sources for real-world statements. An exhibit with no data for the week is still shown and says so.
 - **Register (`/findings`)**, **methodology (`/methodology`)** and **about (`/about`)**: the list of findings, how CLIO classifies a week, and what the sources and the project are. Light and dark themes.
 
-<img alt="A finding page: Finance Bill 2024" src="docs/images/finding-light.png" width="400">
+[withdrawn]
 
-<img alt="The same finding page on a phone" src="docs/images/finding-phone-light.png" width="300">
+[withdrawn]
 
 | Week | Finding |
 |---|---|
-| 22–28 June 2024 | [Protest and suppression both SEVERE](content/findings/finance-bill-2024.yaml): CLIO's first CRISIS week of the 2024 Finance Bill protests. |
-| 21–27 June 2025 | [STABLE, with Telegram far above its baseline](content/findings/june-july-2025.yaml): a limits case: suppression was raised, but entering REPRESSION needs two consecutive qualifying weeks. |
-| 15–21 July 2023 | [CRISIS, with OONI signals flat](content/findings/july-2023.yaml): the week the opposition began three days of protests. |
-| 6–12 August 2022 | [Suppression and violence SEVERE in the election week](content/findings/general-election-2022.yaml): a CRISIS label computed only from ACLED offline events. |
-| 19–25 January 2008 | [The first week CLIO could score after the disputed election](content/findings/post-election-violence-2008.yaml): a limits case, where the busiest ACLED week around the election read "STABLE (insufficient data)". |
+| [withdrawn] | [withdrawn]: CLIO's first [withdrawn] week of the [withdrawn] Finance Bill protests. |
+| [withdrawn] | [withdrawn]: a limits case: suppression was raised, but entering [withdrawn] needs two consecutive qualifying weeks. |
+| [withdrawn] | [withdrawn]: the week the opposition began three days of protests. |
+| [withdrawn] | [withdrawn]: a [withdrawn] label computed only from ACLED offline events. |
+| [withdrawn] | [withdrawn]: a limits case, where the busiest ACLED week around the election read "[withdrawn] (insufficient data)". |
 
-The snapshot (`2026-10-10.1`) holds 1,523 Kenya weeks, whose start dates run from 11 January 1997 to 14 March 2026 (the last week ends 20 March 2026). 961 of them are STABLE with insufficient data. It also holds 85 ACLED context rows, 550 OONI rows and 85 Google rows, plus 5 findings with 21 caveats in total.
+The snapshot (`2026-10-10.1`) holds [withdrawn] Kenya weeks, whose start dates run from [withdrawn] [withdrawn] to [withdrawn] [withdrawn] (the last week ends [withdrawn] [withdrawn]). [withdrawn] of them are [withdrawn] with insufficient data. It also holds [withdrawn] ACLED context rows, [withdrawn] OONI rows and [withdrawn] Google rows, plus [withdrawn] findings with [withdrawn] caveats in total.
 
 ## Does it work?
 
@@ -55,13 +61,13 @@ Every finding was checked claim by claim by the [`evidence-reviewer`](.claude/ag
 
 | Finding | Assertions | VERIFIED | CORRECTED | UNSUPPORTED | EXTERNAL | Log |
 |---|---|---|---|---|---|---|
-| finance-bill-2024 | 26 | 17 | 0 | 0 | 9 | [log](docs/reviews/finance-bill-2024.md) |
-| general-election-2022 | 35 | 23 | 0 | 0 | 12 | [log](docs/reviews/general-election-2022.md) |
-| july-2023 | 35 | 24 | 0 | 0 | 11 | [log](docs/reviews/july-2023.md) |
-| june-july-2025 | 39 | 28 | 0 | 0 | 11 | [log](docs/reviews/june-july-2025.md) |
-| post-election-violence-2008 | 52 | 35 | 0 | 0 | 17 | [log](docs/reviews/post-election-violence-2008.md) |
+| finance-bill-2024 | [withdrawn] | [withdrawn] | [withdrawn] | [withdrawn] | [withdrawn] | [withdrawn] |
+| general-election-2022 | [withdrawn] | [withdrawn] | [withdrawn] | [withdrawn] | [withdrawn] | [withdrawn] |
+| july-2023 | [withdrawn] | [withdrawn] | [withdrawn] | [withdrawn] | [withdrawn] | [withdrawn] |
+| june-july-2025 | [withdrawn] | [withdrawn] | [withdrawn] | [withdrawn] | [withdrawn] | [withdrawn] |
+| post-election-violence-2008 | [withdrawn] | [withdrawn] | [withdrawn] | [withdrawn] | [withdrawn] | [withdrawn] |
 
-One mismatch: the reviewer's own summary line in the finance-bill-2024 log says 15 VERIFIED and 11 EXTERNAL, but its 26-row table has 17 and 9. The table is unedited and its count is used here; the log notes the difference. The other four summary lines match their tables. Each published log now also carries a script-computed `Counted:` line under the reviewer's own summary line (added 25 October 2026; the review itself is unchanged), and a test requires that line in every published log and checks it against the table. The reviewer's summary line is kept as written, so finance-bill-2024 still shows its original 15 and 11.
+One mismatch: the reviewer's own summary line in the finance-bill-2024 log says [withdrawn] VERIFIED and [withdrawn] EXTERNAL, but its 26-row table has [withdrawn] and [withdrawn]. The table is unedited and its count is used here; the log notes the difference. The other four summary lines match their tables. Each published log now also carries a script-computed `Counted:` line under the reviewer's own summary line (added [withdrawn] [withdrawn]; the review itself is unchanged), and a test requires that line in every published log and checks it against the table. The reviewer's summary line is kept as written, so finance-bill-2024 still shows its original [withdrawn] and [withdrawn].
 
 To rerun the review for a finding, start Claude Code from the repository root with the compose stack up and seeded (`docker compose up -d --build`) and a human-written `content/drafts/<slug>.yaml`, then type `/new-finding <slug>`. It needs the database (through the MCP server's `query_snapshot`) and the `evidence-reviewer` subagent, re-reviews the draft and overwrites `docs/reviews/<slug>.md`. A finding that already exists in `content/findings/` makes the command stop at its first step. Then `uv run --directory backend pytest tests/unit/test_content_language.py tests/unit/test_content_reviewed.py -v` checks the language rules and that every finding has a clean log ([agent-capabilities/README.md](agent-capabilities/README.md)). After the first runs, the reviewer's output format got a rule (one verdict word per row, and the counts in the summary line must match the table) because of the nonstandard verdict text and the mismatched summary line; see [docs/ai-workflow-log.md](docs/ai-workflow-log.md).
 
@@ -116,8 +122,8 @@ The app is at <http://localhost:8080>; the API stays on `127.0.0.1:8000`. Expect
 
 ```json
 {"status": "ok", "database": "reachable", "snapshot_version": "2026-10-10.1", "migration_head": "0004",
- "row_counts": {"regime_weeks": 1523, "acled_signal_context": 85, "ooni_weekly_signals": 550,
-                "google_transparency_requests": 85, "findings": 5, "finding_caveats": 21}}
+ "row_counts": {"regime_weeks": [withdrawn] "acled_signal_context": [withdrawn] "ooni_weekly_signals": [withdrawn]
+                "google_transparency_requests": [withdrawn] "findings": [withdrawn] "finding_caveats": [withdrawn]}}
 ```
 
 `.env.example` holds local-only placeholders for a throwaway Postgres container (user, password, database name). Nothing in it is secret, and no cloud credentials ever go there.
@@ -134,7 +140,7 @@ The app is at <http://localhost:8080>; the API stays on `127.0.0.1:8000`. Expect
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | No | `http://lgtm:4318` | Where the API sends traces and metrics; set it to an empty string to export nothing (CI does) |
 | `ONCALL_UID`, `ONCALL_GID` | No | `1000`, `1000` | The user and group the `oncall` container runs as, so the files it writes to `ops/oncall/inbox/` are yours |
 
-The on-call agent is not started by compose; its switches are `ONCALL_ENABLED=1`, which it needs in order to do anything, and an `ops/oncall/PAUSE` file, which stops it while the file exists (`touch ops/oncall/PAUSE`; remove it to resume). See [docs/on-call.md](docs/on-call.md). `BACKEND_URL` and `CONTENT_DIR` are fixed in `docker-compose.yml`, so there is nothing to set locally. On Cloud Run the deploy workflow sets them, plus `GOOGLE_CLOUD_PROJECT`; see [docs/deploy.md](docs/deploy.md).
+The on-call agent is not started by compose; its switches are `ONCALL_ENABLED=[withdrawn]`, which it needs in order to do anything, and an `ops/oncall/PAUSE` file, which stops it while the file exists (`touch ops/oncall/PAUSE`; remove it to resume). See [docs/on-call.md](docs/on-call.md). `BACKEND_URL` and `CONTENT_DIR` are fixed in `docker-compose.yml`, so there is nothing to set locally. On Cloud Run the deploy workflow sets them, plus `GOOGLE_CLOUD_PROJECT`; see [docs/deploy.md](docs/deploy.md).
 
 **The data.** The snapshot in `data/snapshot/` is committed. [`MANIFEST.json`](data/snapshot/MANIFEST.json) records, per file, the source table, the exact SQL, the row count, a sha256 checksum and the export time. Licence terms are in [data/README.md](data/README.md).
 
@@ -243,10 +249,10 @@ docs/               Process, agent team, CI/CD, deploy, CI, permissions, observa
 ## Limitations
 
 - **Kenya only, fixed in time.** Weeks start from 11 January 1997 to 14 March 2026. The app does not update, so it says nothing about later weeks.
-- **961 of 1,523 weeks are STABLE with insufficient data.** For those weeks a STABLE label means CLIO had too little data, not that things were calm.
+- **[withdrawn] of [withdrawn] weeks are [withdrawn] with insufficient data.** For those weeks a [withdrawn] label means CLIO had too little data, not that things were calm.
 - **ACLED is the classifier's own input.** The ACLED card is not independent confirmation of CLIO's label.
 - **Narrow source windows.** The OONI rows run from 27 May 2023 to 28 June 2025, so earlier findings show no OONI data. Google data is half-yearly, so its card shows a half-year, not a week.
-- **The reviewer is an LLM and was inconsistent across runs.** It gave a summary line that did not match its own table, and wrote a nonstandard verdict text in seven rows, which the clean-review test rejected ([docs/ai-workflow-log.md](docs/ai-workflow-log.md), 15 October 2026). A format rule was added afterwards. On 24 October, three re-reviews of general-election-2022 each stopped on a different point: a causal "because" in a rule statement and an uncited 12-week baseline (both passed on 14 October), then two citations it read as having no URL, although both have one. A script-counted verdict line now catches a summary that disagrees with its table, but the run-to-run variation in verdicts is not solved, and the published general-election-2022 summary still contains that "because" until a clean re-review.
+- **The reviewer is an LLM and was inconsistent across runs.** It gave a summary line that did not match its own table, and wrote a nonstandard verdict text in seven rows, which the clean-review test rejected ([docs/ai-workflow-log.md](docs/ai-workflow-log.md), [withdrawn] [withdrawn]). A format rule was added afterwards. On [withdrawn], three re-reviews of general-election-2022 each stopped on a different point: a causal "because" in a rule statement and an uncited 12-week baseline (both passed on [withdrawn]), then two citations it read as having no URL, although both have one. A script-counted verdict line now catches a summary that disagrees with its table, but the run-to-run variation in verdicts is not solved, and the published general-election-2022 summary still contains that "because" until a clean re-review.
 - **The reader test (spec §9.3) has not been run yet.** Its protocol is ready in docs/reader-test.md, and readers, including peer reviewers, are invited to take it.
 - **Cloud Run's platform logs record caller IP addresses.** The nginx access log does not, but the platform's cannot be switched off ([docs/deploy.md](docs/deploy.md)).
 - **The on-call agent does service actions only.** It can start or restart `db`, `backend` or `frontend`; code and config fixes are not enabled, so it escalates anything else ([docs/on-call.md](docs/on-call.md)). A failed check after an action is not reverted (undoing a start would recreate the outage); it escalates instead.
@@ -258,7 +264,7 @@ docs/               Process, agent team, CI/CD, deploy, CI, permissions, observa
 
 Open issues, in priority order:
 
-1. A consistent re-review of general-election-2022 and finance-bill-2024 ([#10](https://github.com/Sanjomwa/clio-findings-explorer/issues/10)), because three re-runs on 24 October stopped on different points (see Limitations). The reviewer and workflow fixes are done, and a reworded general-election-2022 draft is ready.
+[withdrawn]. A consistent re-review of general-election-2022 and finance-bill-2024 ([#10](https://github.com/Sanjomwa/clio-findings-explorer/issues/10)), because three re-runs on [withdrawn] stopped on different points (see Limitations). The reviewer and workflow fixes are done, and a reworded general-election-2022 draft is ready.
 
 Not yet in the tracker (possible next steps, not promises):
 
@@ -292,3 +298,7 @@ These scores are a self-assessment with links to the evidence; the course review
 MIT. See [LICENSE](LICENSE).
 
 The data in `data/snapshot/` is third-party derived data under its sources' own terms, not MIT: see [data/README.md](data/README.md).
+
+- **ACLED (withdrawn).** The ACLED-derived files (`regime_weeks`, `acled_signal_context`), the findings built on them, and their review logs are withdrawn while CLIO's use of ACLED data is reviewed. They are not served, not loaded, and not available to the repository's AI tools.
+- **Google Transparency Report (withdrawn).** Its reuse terms could not be determined, so `google_transparency_requests` is no longer published.
+- **OONI.** `ooni_weekly_signals` stays in the snapshot, under OONI's terms (see data/README.md).

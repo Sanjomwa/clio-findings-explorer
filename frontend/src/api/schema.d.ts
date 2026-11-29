@@ -630,6 +630,20 @@ export interface components {
                 "application/json": components["schemas"]["Error"];
             };
         };
+        /**
+         * @description The data behind this operation is withdrawn: ACLED-derived content (the regime
+         *     classification, the findings and their evidence) while CLIO's use of ACLED data is
+         *     reviewed, or Google Transparency data, which is no longer published. `detail` starts
+         *     with "Withdrawn".
+         */
+        Withdrawn: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Error"];
+            };
+        };
         /** @description A path or query parameter is malformed. */
         ValidationError: {
             headers: {
@@ -706,6 +720,7 @@ export interface operations {
                     "application/json": components["schemas"]["TimelineResponse"];
                 };
             };
+            410: components["responses"]["Withdrawn"];
             422: components["responses"]["ValidationError"];
             503: components["responses"]["NoSnapshot"];
         };
@@ -728,6 +743,7 @@ export interface operations {
                     "application/json": components["schemas"]["FindingListResponse"];
                 };
             };
+            410: components["responses"]["Withdrawn"];
             503: components["responses"]["NoSnapshot"];
         };
     };
@@ -753,6 +769,7 @@ export interface operations {
                 };
             };
             404: components["responses"]["NotFound"];
+            410: components["responses"]["Withdrawn"];
             422: components["responses"]["ValidationError"];
             503: components["responses"]["NoSnapshot"];
         };
@@ -779,6 +796,7 @@ export interface operations {
                 };
             };
             404: components["responses"]["NotFound"];
+            410: components["responses"]["Withdrawn"];
             422: components["responses"]["ValidationError"];
             503: components["responses"]["NoSnapshot"];
         };
@@ -805,6 +823,7 @@ export interface operations {
                 };
             };
             404: components["responses"]["NotFound"];
+            410: components["responses"]["Withdrawn"];
             422: components["responses"]["ValidationError"];
             503: components["responses"]["NoSnapshot"];
         };
@@ -831,6 +850,7 @@ export interface operations {
                 };
             };
             404: components["responses"]["NotFound"];
+            410: components["responses"]["Withdrawn"];
             422: components["responses"]["ValidationError"];
             503: components["responses"]["NoSnapshot"];
         };

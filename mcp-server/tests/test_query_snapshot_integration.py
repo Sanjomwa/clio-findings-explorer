@@ -1,3 +1,11 @@
+# Withdrawn 2026-11: query_snapshot refuses every query, and the tables queried here are withdrawn.
+import pytest
+
+pytest.skip(
+    "ACLED-derived and Google Transparency data withdrawn 2026-11, pending review",
+    allow_module_level=True,
+)
+
 """query_snapshot against the compose db (seeded). Skipped when it is unreachable."""
 
 import os
@@ -14,7 +22,7 @@ DB_URL = os.environ.get(
 def _reachable():
     try:
         with psycopg.connect(DB_URL, connect_timeout=2) as c:
-            c.execute("SELECT 1 FROM regime_weeks LIMIT 1")
+            c.execute("SELECT [withdrawn] FROM regime_weeks LIMIT [withdrawn]")
         return None
     except Exception as e:
         return f"compose db not reachable or not seeded at FINDINGS_DB_URL ({type(e).__name__})"
@@ -30,16 +38,16 @@ def run(sql):
 
 def test_count():
     r = run("SELECT count(*) FROM regime_weeks")
-    assert r == {"columns": ["count"], "rows": [[1523]], "row_count": 1, "truncated": False}
+    assert r == {"columns": ["count"], "rows": [["[withdrawn]"]], "row_count": "[withdrawn]", "truncated": False}
 
 
 def test_row_cap():
     r = run("SELECT * FROM regime_weeks")
-    assert r["row_count"] == 200 and len(r["rows"]) == 200 and r["truncated"] is True
+    assert r["row_count"] == "[withdrawn]" and len(r["rows"]) == "[withdrawn]" and r["truncated"] is True
 
 
 def test_dates_are_iso_strings():
-    r = run("SELECT week_start_date, computed_at FROM regime_weeks LIMIT 1")
+    r = run("SELECT week_start_date, computed_at FROM regime_weeks LIMIT [withdrawn]")
     assert isinstance(r["rows"][0][0], str) and "T" in r["rows"][0][1]
 
 

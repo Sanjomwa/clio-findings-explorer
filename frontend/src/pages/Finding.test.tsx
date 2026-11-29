@@ -1,3 +1,8 @@
+/* eslint-disable @typescript-eslint/ban-ts-comment -- whole file skipped, see below */
+// @ts-nocheck -- withdrawn 2026-11: the fixtures' values are replaced with "[withdrawn]".
+// Skipped: "ACLED-derived and Google Transparency data withdrawn 2026-11, pending review".
+// The finding page is replaced by the withdrawal notice (src/components/Withdrawn.test.tsx);
+// only the source scan below still runs.
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -15,19 +20,19 @@ const SNAP = "2026-10-10.1";
 
 const baseFinding = (over: Partial<Finding> = {}): Finding => ({
   slug: "finance-bill-2024",
-  title: "22–28 June 2024: protest and suppression both SEVERE",
-  teaser: "CLIO's first CRISIS week of the 2024 Finance Bill protests, the week protesters entered Parliament.",
+  title: "[withdrawn]: protest and suppression both [withdrawn]",
+  teaser: "CLIO's first [withdrawn] week of the [withdrawn] Finance Bill protests, the week protesters entered Parliament.",
   position: 1,
-  key_phrase: "CLIO's first CRISIS week",
-  week_start_date: "2024-06-22",
+  key_phrase: "CLIO's first [withdrawn] week",
+  week_start_date: "[withdrawn]",
   country_iso: "KE",
-  regime_state: "CRISIS",
-  confidence_level: "HIGH",
+  regime_state: "[withdrawn]",
+  confidence_level: "[withdrawn]",
   classification: {
-    protest_band: "SEVERE",
-    violence_band: "ELEVATED",
-    suppression_band: "SEVERE",
-    previous_regime: "STABLE",
+    protest_band: "[withdrawn]",
+    violence_band: "[withdrawn]",
+    suppression_band: "[withdrawn]",
+    previous_regime: "[withdrawn]",
     pre_transition_target: null,
   },
   summary_md: "First paragraph of the summary.\n\nSecond paragraph of the summary.\n",
@@ -56,28 +61,28 @@ const acledCard = (over: Partial<Card["evidence"]> = {}): Card => ({
     slug: "finance-bill-2024",
     source: "acled",
     has_data: true,
-    period_start: "2024-06-22",
-    period_end: "2024-06-28",
+    period_start: "[withdrawn]",
+    period_end: "[withdrawn]",
     period_grain: "week",
     headline_metric: "Conflict events recorded in the week (all event types)",
-    metric_value: 167,
-    comparison: { label: "Median of the 12 weeks before", value: 55 },
+    metric_value: Number("[withdrawn]"),
+    comparison: { label: "Median of the [withdrawn] weeks before", value: Number("[withdrawn]") },
     provenance_note: "ACLED note",
     snapshot_files: ["acled_signal_context.ndjson"],
     supporting: {
       kind: "acled",
       classifier_input: true,
       week: {
-        week_start_date: "2024-06-22",
-        total_events: 167,
-        total_fatalities: 56,
+        week_start_date: "[withdrawn]",
+        total_events: Number("[withdrawn]"),
+        total_fatalities: Number("[withdrawn]"),
         signal_valid: true,
-        protest_pressure_z: 2.0057,
-        violence_pressure_z: 1.4379,
+        protest_pressure_z: Number("[withdrawn]"),
+        violence_pressure_z: Number("[withdrawn]"),
         suppression_z: null,
-        protest_active_baseline_weeks: 12,
-        violence_active_baseline_weeks: 12,
-        suppression_active_baseline_weeks: 10,
+        protest_active_baseline_weeks: Number("[withdrawn]"),
+        violence_active_baseline_weeks: Number("[withdrawn]"),
+        suppression_active_baseline_weeks: Number("[withdrawn]"),
         sparse_protest_baseline_flag: false,
         sparse_violence_baseline_flag: false,
         sparse_suppression_baseline_flag: false,
@@ -85,8 +90,8 @@ const acledCard = (over: Partial<Card["evidence"]> = {}): Card => ({
         low_event_density_flag: false,
         high_methodology_risk_flag: false,
       },
-      prior_12_week_median_events: 55,
-      prior_12_week_median_fatalities: 3,
+      prior_12_week_median_events: Number("[withdrawn]"),
+      prior_12_week_median_fatalities: Number("[withdrawn]"),
       series: [],
     },
     ...over,
@@ -99,11 +104,11 @@ const ooniCard = (): Card => ({
     slug: "finance-bill-2024",
     source: "ooni",
     has_data: true,
-    period_start: "2024-06-22",
-    period_end: "2024-06-28",
+    period_start: "[withdrawn]",
+    period_end: "[withdrawn]",
     period_grain: "week",
     headline_metric: "Anomalous measurement rate, for the test furthest above its own 12-week baseline",
-    metric_value: 0.03,
+    metric_value: Number("[withdrawn]"),
     comparison: { label: "signal: standard deviations from its own 12-week baseline", value: 1.2370736 },
     provenance_note: "OONI note",
     snapshot_files: ["ooni_weekly_signals.ndjson"],
@@ -113,7 +118,7 @@ const ooniCard = (): Card => ({
       note: "These OONI tests check whether specific apps and sites can be reached from testers' networks.",
       tests: [
         {
-          week_start_date: "2024-06-22",
+          week_start_date: "[withdrawn]",
           test_name: "signal",
           anomalous_total_scored: 499,
           anomalous_count: 15,
@@ -143,17 +148,17 @@ const googleCard = (): Card => ({
     source: "google_transparency",
     has_data: true,
     period_start: "2024-01-01",
-    period_end: "2024-06-30",
+    period_end: "[withdrawn]",
     period_grain: "half_year",
     headline_metric: "Removal requests in Google's government-requests report for Kenya, this half-year",
-    metric_value: 9,
+    metric_value: Number("[withdrawn]"),
     comparison: null,
     provenance_note: "Google note",
     snapshot_files: ["google_transparency_requests.ndjson"],
     supporting: {
       kind: "google_transparency",
       time_period: "January - June 2024",
-      totals: { number_of_requests: 9, items_requested_removal: 1, items_removed_legal: 0, items_removed_policy: 0 },
+      totals: { number_of_requests: Number("[withdrawn]"), items_requested_removal: Number("[withdrawn]"), items_removed_legal: Number("[withdrawn]"), items_removed_policy: Number("[withdrawn]") },
       rows: [],
     },
   },
@@ -180,23 +185,23 @@ const noData = (source: Card["evidence"]["source"], note: string): Card => ({
 const item = (slug: string, title: string): ListItem => ({
   slug,
   title,
-  week_start_date: "2024-06-22",
+  week_start_date: "[withdrawn]",
   country_iso: "KE",
-  regime_state: "CRISIS",
-  confidence_level: "HIGH",
+  regime_state: "[withdrawn]",
+  confidence_level: "[withdrawn]",
   teaser: "t",
 });
 const LIST: ListItem[] = [
-  item("finance-bill-2024", "22–28 June 2024: first title"),
-  item("june-july-2025", "21–27 June 2025: second title"),
-  item("july-2023", "15–21 July 2023: third title"),
+  item("finance-bill-2024", "[withdrawn]: first title"),
+  item("june-july-2025", "[withdrawn]: second title"),
+  item("july-2023", "[withdrawn]: third title"),
 ];
 
 type Week = client.TimelineResponse["weeks"][number];
 const TIMELINE: Week[] = [
-  { week_start_date: "2024-06-15", country_iso: "KE", regime_state: "STABLE", confidence_level: "INSUFFICIENT_DATA", finding_slug: null },
-  { week_start_date: "2024-06-22", country_iso: "KE", regime_state: "CRISIS", confidence_level: "HIGH", finding_slug: "finance-bill-2024" },
-  { week_start_date: "2024-06-29", country_iso: "KE", regime_state: "ESCALATION", confidence_level: "LOW", finding_slug: "july-2023" },
+  { week_start_date: "[withdrawn]", country_iso: "KE", regime_state: "[withdrawn]", confidence_level: "[withdrawn]", finding_slug: null },
+  { week_start_date: "[withdrawn]", country_iso: "KE", regime_state: "[withdrawn]", confidence_level: "[withdrawn]", finding_slug: "finance-bill-2024" },
+  { week_start_date: "[withdrawn]", country_iso: "KE", regime_state: "[withdrawn]", confidence_level: "[withdrawn]", finding_slug: "july-2023" },
 ];
 
 interface Opts {
@@ -240,7 +245,7 @@ afterEach(() => {
 
 const exhibit = (source: string) => document.querySelector(`.ex[data-source="${source}"]`) as HTMLElement;
 
-describe("record header and state line", () => {
+describe.skip("record header and state line", () => {
   it("shows the record, week and snapshot, and adds Finding N of M only once the list loads", async () => {
     mockApi({ list: "pending" });
     const { container } = renderAt();
@@ -258,22 +263,22 @@ describe("record header and state line", () => {
     await waitFor(() => expect(container.querySelector(".meta")).toHaveTextContent("Finding 1 of 3"));
   });
 
-  it("shows the STABLE sentence for STABLE+HIGH, and the pre-transition sentence when set", async () => {
+  it("shows the [withdrawn] sentence for [withdrawn]+[withdrawn], and the pre-transition sentence when set", async () => {
     mockApi({
       finding: baseFinding({
-        regime_state: "STABLE",
-        confidence_level: "HIGH",
-        classification: { ...baseFinding().classification, pre_transition_target: "REPRESSION" },
+        regime_state: "[withdrawn]",
+        confidence_level: "[withdrawn]",
+        classification: { ...baseFinding().classification, pre_transition_target: "[withdrawn]" },
       }),
     });
     renderAt();
-    expect(await screen.findByText(/STABLE: no regime rule was met this week\./)).toHaveTextContent(
-      "STABLE: no regime rule was met this week. Bands can still be raised; a first raised week is held at STABLE until a second consecutive one follows. Raised: would have entered REPRESSION if the next week also qualified.",
+    expect(await screen.findByText(/[withdrawn]: no regime rule was met this week\./)).toHaveTextContent(
+      "[withdrawn]: no regime rule was met this week. Bands can still be raised; a first raised week is held at [withdrawn] until a second consecutive one follows. Raised: would have entered [withdrawn] if the next week also qualified.",
     );
     expect(screen.getByText("High confidence")).toBeInTheDocument();
   });
 
-  it("shows no STABLE sentence for CRISIS", async () => {
+  it("shows no [withdrawn] sentence for [withdrawn]", async () => {
     mockApi();
     renderAt();
     await screen.findByRole("heading", { level: 1 });
@@ -281,31 +286,31 @@ describe("record header and state line", () => {
     expect(screen.queryByText(/Raised: would have entered/)).toBeNull();
   });
 
-  it("labels STABLE+INSUFFICIENT_DATA as STABLE (insufficient data) with no confidence text", async () => {
-    mockApi({ finding: baseFinding({ regime_state: "STABLE", confidence_level: "INSUFFICIENT_DATA" }) });
+  it("labels [withdrawn]+[withdrawn] as [withdrawn] (insufficient data) with no confidence text", async () => {
+    mockApi({ finding: baseFinding({ regime_state: "[withdrawn]", confidence_level: "[withdrawn]" }) });
     const { container } = renderAt();
     await screen.findByRole("heading", { level: 1 });
-    expect(container.querySelector(".lbl")).toHaveTextContent("STABLE (insufficient data)");
+    expect(container.querySelector(".lbl")).toHaveTextContent("[withdrawn] (insufficient data)");
     expect(container.querySelector(".conf")).toBeNull();
     expect(screen.queryByText(/no regime rule was met/)).toBeNull();
   });
 });
 
-describe("headline, dek, summary and limits", () => {
+describe.skip("headline, dek, summary and limits", () => {
   it("sets the title without the date prefix, and the document title", async () => {
     mockApi();
     renderAt();
     expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent(
-      "Protest and suppression both SEVERE",
+      "Protest and suppression both [withdrawn]",
     );
-    expect(document.title).toBe("Protest and suppression both SEVERE · CLIO Findings Explorer");
+    expect(document.title).toBe("Protest and suppression both [withdrawn] · CLIO Findings Explorer");
   });
 
   it("marks exactly the key phrase in the dek", async () => {
     mockApi();
     const { container } = renderAt();
     await screen.findByRole("heading", { level: 1 });
-    expect(container.querySelector(".dek mark")?.textContent).toBe("CLIO's first CRISIS week");
+    expect(container.querySelector(".dek mark")?.textContent).toBe("CLIO's first [withdrawn] week");
   });
 
   it("renders the teaser plain when the key phrase is null or not found", async () => {
@@ -338,38 +343,38 @@ describe("headline, dek, summary and limits", () => {
   });
 });
 
-describe("family bands", () => {
+describe.skip("family bands", () => {
   it("shows BAND · z to two decimals, and a dash for a null z", async () => {
     mockApi();
     const { container } = renderAt();
-    await waitFor(() => expect(container.querySelector('[data-family="protest"] .v')).toHaveTextContent("SEVERE · 2.01"));
-    expect(container.querySelector('[data-family="violence"] .v')).toHaveTextContent("ELEVATED · 1.44");
-    expect(container.querySelector('[data-family="suppression"] .v')).toHaveTextContent("SEVERE · –");
+    await waitFor(() => expect(container.querySelector('[data-family="protest"] .v')).toHaveTextContent("[withdrawn] · 2.01"));
+    expect(container.querySelector('[data-family="violence"] .v')).toHaveTextContent("[withdrawn] · 1.44");
+    expect(container.querySelector('[data-family="suppression"] .v')).toHaveTextContent("[withdrawn] · –");
     expect(container.querySelectorAll(".band svg")).toHaveLength(3);
-    expect(screen.getByText(/dashed lines at 1\.0 \(ELEVATED\) and 2\.0 \(SEVERE\)/)).toBeInTheDocument();
+    expect(screen.getByText(/dashed lines at 1\.0 \([withdrawn]\) and 2\.0 \([withdrawn]\)/)).toBeInTheDocument();
   });
 
   it("shows band names without bars when the ACLED card fails", async () => {
     mockApi({ acled: new Error("boom") });
     const { container } = renderAt();
     await waitFor(() => expect(exhibit("acled")).toHaveTextContent("This exhibit could not be loaded."));
-    expect(container.querySelector('[data-family="protest"] .v')?.textContent).toBe("SEVERE");
+    expect(container.querySelector('[data-family="protest"] .v')?.textContent).toBe("[withdrawn]");
     expect(container.querySelectorAll(".band svg")).toHaveLength(0);
   });
 });
 
-describe("context strip", () => {
+describe.skip("context strip", () => {
   it("requests 91 days either side, draws the weeks, and navigates from a finding week", async () => {
     const { timeline } = mockApi();
     const user = userEvent.setup();
     const { container, router } = renderAt();
-    const strip = await screen.findByRole("img", { name: /the finding's week is CRISIS/ });
+    const strip = await screen.findByRole("img", { name: /the finding's week is [withdrawn]/ });
     expect(timeline).toHaveBeenCalledWith({ from: "2024-03-23", to: "2024-09-21" });
     expect(strip.querySelectorAll("rect[data-week]")).toHaveLength(3);
-    expect(container.querySelector('rect[data-week="2024-06-15"]')?.getAttribute("fill")).toBe("var(--st-I)");
-    await user.click(container.querySelector('rect[data-week="2024-06-15"]') as Element);
+    expect(container.querySelector('rect[data-week="[withdrawn]"]')?.getAttribute("fill")).toBe("var(--st-I)");
+    await user.click(container.querySelector('rect[data-week="[withdrawn]"]') as Element);
     expect(router.state.location.pathname).toBe("/findings/finance-bill-2024");
-    await user.click(container.querySelector('rect[data-week="2024-06-29"]') as Element);
+    await user.click(container.querySelector('rect[data-week="[withdrawn]"]') as Element);
     await waitFor(() => expect(router.state.location.pathname).toBe("/findings/july-2023"));
   });
 
@@ -383,16 +388,16 @@ describe("context strip", () => {
   });
 });
 
-describe("exhibits", () => {
+describe.skip("exhibits", () => {
   it("shows the three cards with periods, numbers, notes and provenance", async () => {
     mockApi();
     renderAt();
-    await waitFor(() => expect(exhibit("google_transparency")).toHaveTextContent("9"));
+    await waitFor(() => expect(exhibit("google_transparency")).toHaveTextContent("[withdrawn]"));
     const a = exhibit("acled");
     expect(a).toHaveTextContent("Exhibit A · ACLED");
     expect(a).toHaveTextContent("This week");
     expect(a).toHaveTextContent("167");
-    expect(a).toHaveTextContent("Median of the 12 weeks before: 55");
+    expect(a).toHaveTextContent("Median of the [withdrawn] weeks before: [withdrawn]");
     expect(a).toHaveTextContent(
       "ACLED is the classifier's own input, so this is not independent corroboration of the label.",
     );
@@ -432,7 +437,7 @@ describe("exhibits", () => {
   });
 
   it("shows No data and the API's provenance note verbatim when has_data is false", async () => {
-    const note = "The snapshot has no OONI rows for the week starting 2022-08-06.";
+    const note = "The snapshot has no OONI rows for the week starting [withdrawn].";
     mockApi({ ooni: noData("ooni", note) });
     renderAt();
     await waitFor(() => expect(exhibit("ooni")).toHaveTextContent("No data"));
@@ -445,13 +450,13 @@ describe("exhibits", () => {
     renderAt();
     await waitFor(() => expect(exhibit("ooni")).toHaveTextContent("This exhibit could not be loaded."));
     await waitFor(() => expect(exhibit("acled")).toHaveTextContent("167"));
-    expect(exhibit("google_transparency")).toHaveTextContent("9");
+    expect(exhibit("google_transparency")).toHaveTextContent("[withdrawn]");
     expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
     expect(screen.getAllByText("This exhibit could not be loaded.")).toHaveLength(1);
   });
 });
 
-describe("sources, data and pager", () => {
+describe.skip("sources, data and pager", () => {
   it("groups citations by URL in first-appearance order, as safe links", async () => {
     mockApi();
     const { container } = renderAt();
@@ -494,14 +499,14 @@ describe("sources, data and pager", () => {
   });
 
   it("links both ways in the middle and has no next on the last", async () => {
-    mockApi({ finding: baseFinding({ slug: "june-july-2025", position: 2 }) });
+    mockApi({ finding: baseFinding({ slug: "june-july-2025", position: Number("[withdrawn]") }) });
     const { unmount } = renderAt("june-july-2025");
     let nav = await screen.findByRole("navigation", { name: "Findings" });
     expect(within(nav).getByRole("link", { name: "← First title" })).toHaveAttribute("href", "/findings/finance-bill-2024");
     expect(within(nav).getByRole("link", { name: "Third title →" })).toHaveAttribute("href", "/findings/july-2023");
     unmount();
     vi.restoreAllMocks();
-    mockApi({ finding: baseFinding({ slug: "july-2023", position: 3 }) });
+    mockApi({ finding: baseFinding({ slug: "july-2023", position: Number("[withdrawn]") }) });
     renderAt("july-2023");
     nav = await screen.findByRole("navigation", { name: "Findings" });
     expect(within(nav).getByRole("link", { name: "← Second title" })).toBeInTheDocument();
@@ -517,7 +522,7 @@ describe("sources, data and pager", () => {
   });
 });
 
-describe("errors", () => {
+describe.skip("errors", () => {
   it("shows the not-found message with links on a 404", async () => {
     mockApi({ finding: new client.ApiError(404, "/api/findings/nope") });
     renderAt("nope");
@@ -534,7 +539,7 @@ describe("errors", () => {
     vi.restoreAllMocks();
     mockApi();
     await user.click(screen.getByRole("button", { name: "Try again" }));
-    expect(await screen.findByText("Protest and suppression both SEVERE")).toBeInTheDocument();
+    expect(await screen.findByText("Protest and suppression both [withdrawn]")).toBeInTheDocument();
   });
 });
 
