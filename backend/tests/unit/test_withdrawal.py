@@ -13,6 +13,7 @@ from fastapi.testclient import TestClient
 from app import config
 from app.deps import get_session
 from app.main import create_app
+from app.seed import SeedError
 from app.seed.snapshot import load_manifest, verify_snapshot
 
 OONI = "ooni_weekly_signals.ndjson"
@@ -96,6 +97,32 @@ def test_published_manifest_drops_withdrawn_tables_attribution_and_anchors(tmp_p
     assert set(stored["attribution"]) == {"ooni"}
     assert "finding_anchors" not in stored
     assert stored["version"] == manifest.version
+
+
+def test_manifest_without_acled_attribution_or_anchors_loads(tmp_path):
+    """The stripped manifest (2026-11): OONI attribution only, no finding_anchors."""
+    snap = synthetic_snapshot(tmp_path / "snap", write_withdrawn=False)
+    path = snap / "MANIFEST.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    del data["attribution"]["acled"], data["attribution"]["google_transparency"]
+    del data["finding_anchors"]
+    path.write_text(json.dumps(data), encoding="utf-8")
+    manifest = load_manifest(snap)
+    verify_snapshot(snap, manifest)
+    assert manifest.acled_access_date is None
+    stored = manifest.published_data()
+    assert set(stored["attribution"]) == {"ooni"}
+    assert "finding_anchors" not in stored
+
+
+def test_acled_attribution_when_present_still_needs_its_access_date(tmp_path):
+    snap = synthetic_snapshot(tmp_path / "snap", write_withdrawn=False)
+    path = snap / "MANIFEST.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    del data["attribution"]["acled"]["access_date"]
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(SeedError, match="not a valid manifest"):
+        load_manifest(snap)
 
 
 def test_with_flags_on_nothing_is_skipped(tmp_path, monkeypatch):

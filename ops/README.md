@@ -2,6 +2,8 @@
 
 `export_snapshot.py` exports the snapshot of CLIO output that this app serves. It is the only script in this repository that reads CLIO's BigQuery. **Sam runs it once, by hand**, in an environment where the `bq` CLI is authenticated. Coding agents write and test it against fixtures and never run it against BigQuery (AGENTS.md, "Data rules").
 
+> **Withdrawn (November 2026).** The script now exports `ooni_weekly_signals` only. It refuses, with a `withdrawn:` error and before any query, to export the ACLED-derived tables (`regime_weeks`, `acled_signal_context`) or `google_transparency_requests`; the full list stays in `ALL_EXPORTS` for the record. The manifest it writes carries OONI attribution only and no `finding_anchors`, `FINDING_ANCHORS` is empty, and `--acled-access-date` is optional and ignored. The checks and table rows below for the withdrawn tables describe the script as it was.
+
 It uses the Python standard library only (tested with Python 3.12) and shells out to `bq query --use_legacy_sql=false --format=json --max_rows=100000`, with the `--quiet` global flag so job-status lines stay out of the JSON.
 
 ## What it checks
@@ -32,11 +34,11 @@ Any failure stops the export with a message starting `export_snapshot: STOPPED:`
 | `acled_signal_context.ndjson` | `features.acled_pressure_signals` | finding windows only |
 | `ooni_weekly_signals.ndjson` | `features.ooni_weekly_signals` | every Kenya week and test |
 | `google_transparency_requests.ndjson` | `stg.google_transparency_requests` | every Kenya row |
-| `MANIFEST.json` | | `version`, `exported_at`, `tables[]` (file, source table, exact SQL, row count, sha256, export time), `synthetic_audit`, `finding_anchors`, `attribution` |
+| `MANIFEST.json` | | `version`, `exported_at`, `tables[]` (file, source table, exact SQL, row count, sha256, export time), `synthetic_audit`, `attribution` (OONI only; `finding_anchors` and the ACLED and Google attribution withdrawn 2026-11) |
 
 Every query sorts by its natural keys and then by every other selected column, so the row order, and therefore each file's sha256, does not depend on how BigQuery breaks ties.
 
-A finding window is the anchor week, the 12 weeks before it and the 4 after it. The anchors are in `FINDING_ANCHORS` at the top of the script; adding a finding window means adding one date there.
+A finding window was the anchor week, the 12 weeks before it and the 4 after it. Withdrawn 2026-11: ACLED-derived finding windows removed; `FINDING_ANCHORS` is empty, and the CFE v2 rebuild uses OONI only.
 
 ## How to run it
 
@@ -63,18 +65,16 @@ The script accepts numbers and booleans either as JSON values or as strings, and
 ```bash
 python3 ops/export_snapshot.py \
   --out ~/clio-snapshot-out \
-  --acled-access-date YYYY-MM-DD \
   --dry-run
 ```
 
-It prints `Synthetic gate and schema check passed for 4 tables.`, then the bytes each data query would process, then a total. Read the total before going on.
+It prints `Synthetic gate and schema check passed for 1 tables.`, then the bytes each data query would process, then a total. Read the total before going on.
 
 **4. Export.** This is the same command without `--dry-run`. `--snapshot-version` defaults to today's UTC date plus `.1`; pass it to choose another, for example on a second export the same day.
 
 ```bash
 python3 ops/export_snapshot.py \
-  --out ~/clio-snapshot-out \
-  --acled-access-date YYYY-MM-DD
+  --out ~/clio-snapshot-out
 ```
 
 On success it prints each file's row count and `Snapshot <version> written to <dir>`.

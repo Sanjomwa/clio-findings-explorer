@@ -64,6 +64,12 @@ class Manifest:
         return self.data["tables"]
 
     @property
+    def acled_access_date(self) -> date | None:
+        """None when the manifest has no ACLED attribution (withdrawn 2026-11)."""
+        acled = self.data["attribution"].get("acled")
+        return date.fromisoformat(acled["access_date"]) if acled else None
+
+    @property
     def published_tables(self) -> list[dict[str, Any]]:
         """Manifest tables minus the withdrawn ones (app.config): never verified or loaded."""
         withdrawn = withdrawn_files()
@@ -100,7 +106,9 @@ def load_manifest(snapshot_dir: Path) -> Manifest:
         data = json.loads(path.read_text(encoding="utf-8"))
         for key in ("version", "exported_at", "tables", "attribution"):
             data[key]
-        data["attribution"]["acled"]["access_date"]
+        # Withdrawn 2026-11: ACLED attribution is optional; when present it needs its date.
+        if "acled" in data["attribution"]:
+            data["attribution"]["acled"]["access_date"]
         for table in data["tables"]:
             for key in ("file", "source_table", "sql", "row_count", "sha256", "exported_at"):
                 table[key]
@@ -244,9 +252,7 @@ def load_snapshot(conn: Connection, snapshot_dir: Path, manifest: Manifest) -> d
         insert(SnapshotMeta).values(
             version=manifest.version,
             exported_at=parse_timestamp(manifest.data["exported_at"]),
-            acled_access_date=date.fromisoformat(
-                manifest.data["attribution"]["acled"]["access_date"]
-            ),
+            acled_access_date=manifest.acled_access_date,
             manifest=manifest.published_data(),
         )
     )

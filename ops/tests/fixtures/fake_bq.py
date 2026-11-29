@@ -156,9 +156,11 @@ class FakeBq:
 
     def __init__(self, export_module):
         self.module = export_module
-        self.schema = default_schema(export_module.EXPORTS)
+        # Every declared table, including the withdrawn ones (2026-11) that EXPORTS no longer runs.
+        self.schema = default_schema(export_module.ALL_EXPORTS)
         self.data = {
             "intelligence.acled_pressure_regimes": regime_rows(),
+            # FINDING_ANCHORS is empty since 2026-11 (withdrawn), so this table is empty.
             "features.acled_pressure_signals": signal_rows(export_module.FINDING_ANCHORS),
             "features.ooni_weekly_signals": ooni_rows(),
             "stg.google_transparency_requests": google_rows(),

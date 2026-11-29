@@ -68,6 +68,6 @@ def test_json_safe():
     import datetime as dt
     import decimal
 
-    assert sq._json_safe(dt.date(2024, 6, 22)) == "2024-06-22"
-    assert sq._json_safe(dt.datetime(2024, 6, 22, 1, tzinfo=dt.UTC)) == "2024-06-22T01:00:00+00:00"
+    assert sq._json_safe(dt.date(2099, 1, 1)) == "2099-01-01"
+    assert sq._json_safe(dt.datetime(2099, 1, 1, 1, tzinfo=dt.UTC)) == "2099-01-01T01:00:00+00:00"
     assert sq._json_safe(decimal.Decimal("1.5")) == 1.5

@@ -8,7 +8,7 @@ An OpenAPI [withdrawn] contract (version [withdrawn].0), hand-authored and read-
 
 ## 2. The snapshot manifest format: `data/snapshot/MANIFEST.json`
 
-Top level: `version`, `exported_at`, `tables`, `synthetic_audit`, `finding_anchors`, `attribution`. Each entry in `tables` has:
+Top level: `version`, `exported_at`, `tables`, `synthetic_audit`, `attribution`. (Until November 2026 it also had `finding_anchors`, the ACLED-derived finding windows; that key and the ACLED and Google Transparency attribution entries were withdrawn, and `attribution` now covers OONI only.) Each entry in `tables` has:
 
 - `file`
 - `source_table`
@@ -17,7 +17,7 @@ Top level: `version`, `exported_at`, `tables`, `synthetic_audit`, `finding_ancho
 - `sha256`
 - `exported_at`
 
-`synthetic_audit` records the rule, the tables checked, the SQL used to check them, the flag columns found (none) and the result. `attribution` records, per source, name, licence, filter, manipulation and files (ACLED also has an access date). Note: `openapi.yaml`'s `SnapshotTable` schema lists `file`, `source_table`, `sql`, `row_count` and `exported_at` as required and does not mention `sha256`, which the manifest carries.
+`synthetic_audit` records the rule, the tables checked, the SQL used to check them, the flag columns found (none) and the result. `attribution` records, per source, name, licence, filter, manipulation and files (the withdrawn ACLED entry also had an access date). Note: `openapi.yaml`'s `SnapshotTable` schema lists `file`, `source_table`, `sql`, `row_count` and `exported_at` as required and does not mention `sha256`, which the manifest carries.
 
 ## 3. The traceability test: `backend/tests/integration/test_traceability.py`
 

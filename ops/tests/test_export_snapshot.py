@@ -38,6 +38,12 @@ EXPECTED_FILES = {
     "ooni_weekly_signals.ndjson",
     "google_transparency_requests.ndjson",
 }
+# Since 2026-11 the export writes the OONI file only.
+OONI_FILES = {"ooni_weekly_signals.ndjson"}
+
+WITHDRAWN = unittest.skip(
+    "ACLED-derived and Google Transparency data withdrawn 2026-11, pending review"
+)
 
 
 class ExportTestCase(unittest.TestCase):
@@ -82,6 +88,11 @@ class TestCleanRun(ExportTestCase):
         lines = (self.out / name).read_text(encoding="utf-8").splitlines()
         return [json.loads(line) for line in lines]
 
+    def test_writes_ooni_file_and_manifest(self):
+        self.assertEqual({p.name for p in self.out.iterdir()}, OONI_FILES | {"MANIFEST.json"})
+        self.assertEqual([p.name for p in self.parent.iterdir()], ["snapshot"])
+
+    @WITHDRAWN
     def test_writes_four_files_and_manifest(self):
         self.assertEqual({p.name for p in self.out.iterdir()}, EXPECTED_FILES | {"MANIFEST.json"})
         # The temporary build directory was moved, not left behind.
@@ -92,7 +103,8 @@ class TestCleanRun(ExportTestCase):
         self.assertTrue(self.manifest["exported_at"].endswith("Z"))
         self.assertEqual(
             set(self.manifest),
-            {"version", "exported_at", "tables", "synthetic_audit", "finding_anchors", "attribution"},
+            # finding_anchors withdrawn 2026-11: no longer written.
+            {"version", "exported_at", "tables", "synthetic_audit", "attribution"},
         )
         for entry in self.manifest["tables"]:
             self.assertEqual(
@@ -111,6 +123,27 @@ class TestCleanRun(ExportTestCase):
                 self.assertEqual(entry["sql"], export.sql)
                 self.assertIn(entry["sql"], run_sql)
 
+    def test_ooni_row_count_and_types(self):
+        counts = {t["file"]: t["row_count"] for t in self.manifest["tables"]}
+        self.assertEqual(counts, {"ooni_weekly_signals.ndjson": 550})
+        row = self.read_rows("ooni_weekly_signals.ndjson")[0]
+        self.assertEqual(list(row), [name for name, _ in es.OONI_COLUMNS])
+        self.assertIsInstance(row["blocked_rate"], float)
+
+    def test_synthetic_audit_and_ooni_only_attribution(self):
+        audit = self.manifest["synthetic_audit"]
+        self.assertEqual(audit["result"], "passed")
+        self.assertEqual(audit["synthetic_flag_columns"], [])
+        self.assertEqual(audit["tables_checked"], ["features.ooni_weekly_signals"])
+        self.assertEqual(len(audit["sql"]), 1)
+        self.assertNotIn("finding_anchors", self.manifest)
+        attribution = self.manifest["attribution"]
+        self.assertEqual(set(attribution), {"ooni"})
+        self.assertEqual(attribution["ooni"]["licence"], "CC BY-NC-SA 4.0")
+        self.assertEqual(attribution["ooni"]["files"], ["ooni_weekly_signals.ndjson"])
+        self.assertNotIn("access_date", json.dumps(self.manifest))
+
+    @WITHDRAWN
     def test_row_counts(self):
         counts = {t["file"]: t["row_count"] for t in self.manifest["tables"]}
         self.assertEqual(counts["regime_weeks.ndjson"], 1523)
@@ -118,6 +151,7 @@ class TestCleanRun(ExportTestCase):
         self.assertEqual(counts["ooni_weekly_signals.ndjson"], 550)
         self.assertEqual(counts["google_transparency_requests.ndjson"], 90)
 
+    @WITHDRAWN
     def test_values_are_typed(self):
         regime = self.read_rows("regime_weeks.ndjson")
         first = regime[0]
@@ -134,6 +168,7 @@ class TestCleanRun(ExportTestCase):
         self.assertEqual(signal["total_events"], 7)
         self.assertIsInstance(self.read_rows("ooni_weekly_signals.ndjson")[0]["blocked_rate"], float)
 
+    @WITHDRAWN
     def test_synthetic_audit_anchors_and_attribution(self):
         audit = self.manifest["synthetic_audit"]
         self.assertEqual(audit["result"], "passed")
@@ -155,7 +190,7 @@ class TestCleanRun(ExportTestCase):
 
     def test_schema_reads_run_before_data_queries(self):
         kinds = ["schema" if "INFORMATION_SCHEMA" in c["sql"] else "data" for c in self.bq.calls]
-        self.assertEqual(kinds, ["schema"] * 3 + ["data"] * 4)
+        self.assertEqual(kinds, ["schema", "data"])  # OONI only since 2026-11
         self.assertTrue(all(c["max_rows"] == es.MAX_ROWS for c in self.bq.calls))
 
 
@@ -171,6 +206,15 @@ class TestDefaults(ExportTestCase):
         code, _, stderr = self.run_export()
         self.assertEqual(code, 0, stderr)
         self.assertIn("MANIFEST.json", {p.name for p in self.out.iterdir()})
+
+    def test_acled_access_date_is_optional_and_never_written(self):
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with redirect_stdout(stdout), redirect_stderr(stderr):
+            code = es.main(["--out", str(self.out), "--snapshot-version", "fixture.1"], runner=self.bq)
+        self.assertEqual(code, 0, stderr.getvalue())
+        manifest = json.loads((self.out / "MANIFEST.json").read_text(encoding="utf-8"))
+        self.assertEqual(set(manifest["attribution"]), {"ooni"})
+        self.assertNotIn("finding_anchors", manifest)
 
     def test_bad_access_date_is_a_usage_error(self):
         for value in ["2026-13-01", "01-10-2026", (date.today() + timedelta(days=30)).isoformat()]:
@@ -190,35 +234,36 @@ class TestSyntheticGate(ExportTestCase):
         self.assertEqual(self.bq.data_calls(), [])
 
     def test_bare_is_synthetic_and_case(self):
-        self.bq.schema[REGIME].append(("Is_Synthetic", "BOOL"))
+        self.bq.schema[OONI].append(("Is_Synthetic", "BOOL"))  # was REGIME (withdrawn 2026-11)
         self.assertStopped("synthetic gate")
 
     def test_gate_runs_in_dry_run(self):
-        self.bq.schema[GOOGLE].append(("fixture_fake_is_synthetic", "BOOL"))
+        self.bq.schema[OONI].append(("fixture_fake_is_synthetic", "BOOL"))  # was GOOGLE
         self.assertStopped("synthetic gate", "--dry-run")
         self.assertEqual(self.bq.data_calls(), [])
 
 
 class TestSchemaCheck(ExportTestCase):
+    # Retargeted from the withdrawn ACLED and Google tables to OONI (2026-11).
     def test_missing_expected_column(self):
-        self.bq.schema[SIGNALS] = [c for c in self.bq.schema[SIGNALS] if c[0] != "suppression_z"]
-        self.assertStopped("features.acled_pressure_signals.suppression_z is missing")
+        self.bq.schema[OONI] = [c for c in self.bq.schema[OONI] if c[0] != "blocked_rate"]
+        self.assertStopped("features.ooni_weekly_signals.blocked_rate is missing")
         self.assertEqual(self.bq.data_calls(), [])
 
     def test_unexpected_type(self):
-        self.bq.schema[REGIME] = [
-            (c, "DATETIME" if c == "computed_at" else t) for c, t in self.bq.schema[REGIME]
+        self.bq.schema[OONI] = [
+            (c, "STRING" if c == "blocked_count" else t) for c, t in self.bq.schema[OONI]
         ]
-        self.assertStopped("computed_at is DATETIME, expected TIMESTAMP")
+        self.assertStopped("blocked_count is STRING, expected INT64")
 
     def test_missing_table(self):
-        del self.bq.schema[GOOGLE]
-        self.assertStopped("schema read found no columns for: stg.google_transparency_requests")
+        del self.bq.schema[OONI]
+        self.assertStopped("schema read found no columns for: features.ooni_weekly_signals")
 
     def test_denied_term_in_schema_results_is_not_a_failure(self):
         # Decision 2: the deny-list does not apply to INFORMATION_SCHEMA results.
-        self.bq.schema[REGIME].append(("composite_pressure_score", "FLOAT64"))
-        self.bq.schema[SIGNALS].append(("lumen_legal_pressure", "FLOAT64"))
+        self.bq.schema[OONI].append(("composite_pressure_score", "FLOAT64"))
+        self.bq.schema[OONI].append(("lumen_legal_pressure", "FLOAT64"))
         code, _, stderr = self.run_export()
         self.assertEqual(code, 0, stderr)
 
@@ -230,10 +275,10 @@ class TestDenyList(ExportTestCase):
                 self.bq.calls.clear()
                 exports = tuple(
                     dataclasses.replace(e, sql=e.sql.replace("SELECT", f"SELECT {term.upper()}_x,", 1))
-                    if e.file == "acled_signal_context.ndjson" else e
+                    if e.file == "ooni_weekly_signals.ndjson" else e  # was the signal context
                     for e in es.EXPORTS
                 )
-                self.assertStopped(f"deny-list: the pinned SQL for acled_signal_context.ndjson contains {term!r}",
+                self.assertStopped(f"deny-list: the pinned SQL for ooni_weekly_signals.ndjson contains {term!r}",
                                    exports=exports)
                 self.assertEqual(self.bq.calls, [], "a query ran before the deny-list check")
 
@@ -246,33 +291,35 @@ class TestDenyList(ExportTestCase):
 
 
 class TestShape(ExportTestCase):
+    # Retargeted from the withdrawn ACLED and Google tables to OONI (2026-11).
     def test_quoted_column_list(self):
-        # SELECT 'week_start_date, country, ...' returns one string per row.
-        quoted = ", ".join(name for name, _ in es.REGIME_COLUMNS)
-        self.bq.data[REGIME] = [{"f0_": quoted}] * 1523
-        self.assertStopped("shape: regime_weeks.ndjson, row 1 has unexpected columns ['f0_']")
+        # SELECT 'week_start_date, test_name, ...' returns one string per row.
+        quoted = ", ".join(name for name, _ in es.OONI_COLUMNS)
+        self.bq.data[OONI] = [{"f0_": quoted}] * 550
+        self.assertStopped("shape: ooni_weekly_signals.ndjson, row 1 has unexpected columns ['f0_']")
 
     def test_row_not_an_object(self):
-        self.bq.raw[GOOGLE] = json.dumps(["just a string"])
-        self.assertStopped("shape: google_transparency_requests.ndjson, row 1 is not an object")
+        self.bq.raw[OONI] = json.dumps(["just a string"])
+        self.assertStopped("shape: ooni_weekly_signals.ndjson, row 1 is not an object")
 
     def test_missing_key_column(self):
         del self.bq.data[OONI][0]["week_start_date"]
         self.assertStopped("shape: ooni_weekly_signals.ndjson, row 1 has no week_start_date")
 
     def test_output_not_json(self):
-        self.bq.raw[GOOGLE] = "Waiting on bqjob_r1 ... (0s) Current status: DONE"
+        self.bq.raw[OONI] = "Waiting on bqjob_r1 ... (0s) Current status: DONE"
         self.assertStopped("bq output is not JSON")
 
     def test_uncastable_value(self):
-        self.bq.data[REGIME][10]["regime_duration_weeks"] = "three"
-        self.assertStopped("type: regime_weeks.ndjson, row 11, column regime_duration_weeks")
+        self.bq.data[OONI][10]["anomalous_count"] = "three"
+        self.assertStopped("type: ooni_weekly_signals.ndjson, row 11, column anomalous_count")
 
     def test_truncation_at_max_rows(self):
         with mock.patch.object(es, "MAX_ROWS", 100):
             self.assertStopped("reached --max_rows=100")
 
 
+@WITHDRAWN
 class TestRegimeChecks(ExportTestCase):
     def regime_weeks(self):
         return self.bq.data[REGIME]
@@ -302,17 +349,18 @@ class TestRegimeChecks(ExportTestCase):
         self.assertStopped("duplicate week_start_date")
 
 
+@WITHDRAWN
 class TestWindowChecks(ExportTestCase):
     def test_window_with_16_rows(self):
         rows = self.bq.data[SIGNALS]
-        rows[:] = [r for r in rows if r["week_start_date"] != "2024-06-22"]
-        self.assertStopped("anchor 2024-06-22: 16 rows, expected exactly 17")
+        rows[:] = [r for r in rows if r["week_start_date"] != "2099-01-01"]
+        self.assertStopped("anchor 2099-01-01: 16 rows, expected exactly 17")
 
     def test_window_with_duplicate_instead_of_missing_week(self):
         rows = self.bq.data[SIGNALS]
-        index = next(i for i, r in enumerate(rows) if r["week_start_date"] == "2008-01-19")
+        index = next(i for i, r in enumerate(rows) if r["week_start_date"] == "2099-01-15")
         rows[index] = dict(rows[index], week_start_date="2008-01-26")
-        self.assertStopped("missing weeks: 2008-01-19")
+        self.assertStopped("missing weeks: 2099-01-15")
 
     def test_signal_row_outside_windows(self):
         self.bq.data[SIGNALS].append(dict(self.bq.data[SIGNALS][0], week_start_date="2015-01-03"))
@@ -347,13 +395,14 @@ class TestQueries(unittest.TestCase):
                 self.assertEqual(keys[: len(leading[export.file])], leading[export.file])
 
     def test_event_table_is_not_exported(self):
-        self.assertEqual([e.file for e in es.EXPORTS], [
+        self.assertEqual([e.file for e in es.ALL_EXPORTS], [
             "regime_weeks.ndjson",
             "acled_signal_context.ndjson",
             "ooni_weekly_signals.ndjson",
             "google_transparency_requests.ndjson",
         ])
-        for export in es.EXPORTS:
+        self.assertEqual([e.file for e in es.EXPORTS], ["ooni_weekly_signals.ndjson"])
+        for export in es.ALL_EXPORTS:
             self.assertNotIn("acled_conflict_events", export.sql)
             self.assertNotIn("sub_event_type", export.sql)
             # One-to-one ACLED event-type counts, removed from the signal context.
@@ -372,6 +421,7 @@ class TestOtherMinimums(ExportTestCase):
         rows[7] = dict(rows[7], test_name=rows[6]["test_name"])
         self.assertStopped("duplicate (week_start_date, test_name): (2023-06-03, signal)")
 
+    @WITHDRAWN
     def test_google_below_85(self):
         del self.bq.data[GOOGLE][84:]
         self.assertStopped("check failed for google_transparency_requests.ndjson: 84 rows")
@@ -383,14 +433,15 @@ class TestDryRun(ExportTestCase):
         self.assertEqual(code, 0, stderr)
         self.assertNothingWritten()
         schema_calls = [c for c in self.bq.calls if "INFORMATION_SCHEMA" in c["sql"]]
-        self.assertEqual(len(schema_calls), 3)
+        # OONI only since 2026-11: one schema read, one data query.
+        self.assertEqual(len(schema_calls), 1)
         self.assertTrue(all(not c["dry_run"] for c in schema_calls))
         data_calls = self.bq.data_calls()
-        self.assertEqual(len(data_calls), 4)
+        self.assertEqual(len(data_calls), 1)
         self.assertTrue(all(c["dry_run"] for c in data_calls))
-        for name in EXPECTED_FILES:
+        for name in OONI_FILES:
             self.assertIn(f"{name}: would process {FAKE_BYTES} bytes", stdout)
-        self.assertIn(f"Total: {4 * FAKE_BYTES} bytes", stdout)
+        self.assertIn(f"Total: {FAKE_BYTES} bytes", stdout)
 
     def test_dry_run_still_checks_out(self):
         self.out.mkdir()
@@ -411,6 +462,34 @@ class TestDryRun(ExportTestCase):
         )
         with self.assertRaises(es.ExportError):
             es.parse_dry_run_bytes("something else")
+
+
+class TestWithdrawnExports(ExportTestCase):
+    """2026-11: the ACLED-derived and Google Transparency exports are refused."""
+
+    def test_full_list_is_refused_before_any_query(self):
+        stderr = self.assertStopped("withdrawn: regime_weeks.ndjson", exports=es.ALL_EXPORTS)
+        self.assertIn("ACLED-derived and Google Transparency data withdrawn 2026-11", stderr)
+        self.assertEqual(self.bq.calls, [])
+
+    def test_each_withdrawn_file_is_refused(self):
+        for export in es.ALL_EXPORTS:
+            if export.file not in es.WITHDRAWN_FILES:
+                continue
+            with self.subTest(file=export.file):
+                self.bq.calls.clear()
+                self.assertStopped(f"withdrawn: {export.file}", exports=(export,))
+                self.assertEqual(self.bq.calls, [])
+
+    def test_withdrawn_files_are_the_acled_and_google_files(self):
+        self.assertEqual(set(es.WITHDRAWN_FILES), EXPECTED_FILES - OONI_FILES)
+
+    def test_attribution_is_ooni_only(self):
+        self.assertEqual(set(es.attribution()), {"ooni"})
+        self.assertEqual(set(es.attribution("2000-01-01")), {"ooni"})
+
+    def test_finding_anchors_are_empty(self):
+        self.assertEqual(es.FINDING_ANCHORS, ())
 
 
 class TestOutDir(ExportTestCase):
@@ -505,7 +584,7 @@ class TestCastValue(unittest.TestCase):
             ("12", es.INT, 12), (12, es.INT, 12),
             ("0.5", es.FLOAT, 0.5), ("1e-3", es.FLOAT, 0.001), (2, es.FLOAT, 2.0),
             ("true", es.BOOL, True), ("FALSE", es.BOOL, False), (True, es.BOOL, True),
-            ("2024-06-22", es.DATE, "2024-06-22"),
+            ("2099-01-01", es.DATE, "2099-01-01"),
             ("2026-03-15 04:12:33 UTC", es.TIMESTAMP, "2026-03-15T04:12:33Z"),
             ("2026-03-15T04:12:33.5Z", es.TIMESTAMP, "2026-03-15T04:12:33.500000Z"),
             ("2026-03-15 04:12:33.1234567 UTC", es.TIMESTAMP, "2026-03-15T04:12:33.123456Z"),
@@ -520,7 +599,7 @@ class TestCastValue(unittest.TestCase):
     def test_rejected_forms(self):
         cases = [
             ("1.5", es.INT), (True, es.INT), ("NaN", es.FLOAT), ("inf", es.FLOAT),
-            ("yes", es.BOOL), ("2024-6-22", es.DATE), ("2024-02-30", es.DATE),
+            ("yes", es.BOOL), ("2099-1-1", es.DATE), ("2024-02-30", es.DATE),
             ("not a time", es.TIMESTAMP), (3, es.STRING), ({"a": 1}, es.STRING),
         ]
         for value, kind in cases:

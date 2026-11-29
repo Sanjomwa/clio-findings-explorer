@@ -36,7 +36,7 @@ def test_snapshot_meta_allows_only_one_row(migrated_engine):
 
     insert = text(
         "INSERT INTO snapshot_meta (version, exported_at, acled_access_date, manifest) "
-        "VALUES (:v, now(), '2026-03-26', '{}')"
+        "VALUES (:v, now(), NULL, '{}')"  # nullable since 0005
     )
     with migrated_engine.begin() as conn:
         conn.execute(insert, {"v": "a"})
