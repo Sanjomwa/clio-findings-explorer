@@ -34,7 +34,8 @@ def test_real_snapshot_row_counts(seeded_engine):
 
 def test_snapshot_meta(seeded_engine):
     assert scalar(seeded_engine, "SELECT version FROM snapshot_meta") == "2026-10-10.1"
-    assert str(scalar(seeded_engine, "SELECT acled_access_date FROM snapshot_meta")) == "2026-03-26"
+    # Withdrawn 2026-11: the manifest no longer carries ACLED attribution, so no access date.
+    assert scalar(seeded_engine, "SELECT acled_access_date FROM snapshot_meta") is None
     assert scalar(seeded_engine, "SELECT manifest->>'version' FROM snapshot_meta") == "2026-10-10.1"
 
 

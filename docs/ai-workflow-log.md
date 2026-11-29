@@ -944,3 +944,31 @@ A running record of the work coding agents do in this repository, appended after
   - Counts are in the session report.
   - Integration tests against Postgres were not run (no database connection in this task).
 - **Not done:** no commits, no `git rm`, no credentials, database or deploy commands. Git history is out of scope.
+
+## 2026-11-29: remove the ACLED/Google attribution and the finding-anchor dates (prompt U, branch fix/manifest-acled-attribution)
+
+- **Task as given:** a follow-up to PR #51. Take the ACLED and Google Transparency attribution and `finding_anchors` out of both `MANIFEST.json` copies. Stop the seed needing the ACLED access date. Empty `FINDING_ANCHORS` in the exporter and make it OONI-only. Replace the anchor dates elsewhere. Check the Actions artifacts and releases (count only).
+- **Produced:**
+  - **Seed and database:**
+    - Migration `0005` makes `snapshot_meta.acled_access_date` nullable (additive; the column is kept).
+    - In the model, the column is `date | None`.
+    - The seed stores NULL when the manifest has no ACLED attribution. When the attribution is present, the date is still required.
+  - **Exporter:**
+    - `FINDING_ANCHORS` is empty. `EXPORTS` is OONI-only, and `ALL_EXPORTS` keeps the full list.
+    - `check_static` refuses the ACLED, regime and Google tables with a `withdrawn:` error.
+    - The manifest it writes has OONI attribution only and no `finding_anchors`.
+    - `--acled-access-date` is optional and ignored.
+  - **Tests:**
+    - Export tests retargeted to OONI where they test generic behaviour. Those that test only ACLED, regime or Google export are skipped with the withdrawal reason.
+    - New tests for the refusal and for the OONI-only manifest, plus backend unit tests for a manifest without ACLED attribution.
+    - Anchor dates in self-contained tests replaced with synthetic 2099 dates.
+    - The access date in two integration tests replaced (NULL / `is None`).
+  - **Docs:** `ops/README.md`, `data/README.md`, `docs/clio-give-back.md`; `[withdrawn]` in the two `/new-finding` copies.
+  - **Scripts:** run from the session scratchpad. They took the values internally from HEAD and printed only counts and key names.
+- **Verified:** ruff; backend unit tests; MCP tests; ops tests; hook tests; frontend typecheck, lint, tests and build. Pass and skip counts are in the session report. Integration tests (including the migration up/down) were not run here: no database. They run in CI.
+- **Not done:**
+  - The two `MANIFEST.json` copies were not changed: the permission system blocked the write. Sam runs the apply command from the report.
+  - Anchor dates used as plain calendar samples in three frontend test files were left as they are and listed for Sam.
+  - The `openapi.yaml` description that names `finding_anchors` is left for a separate spec PR (Sam's decision).
+  - The Actions-artifact and release checks need `gh api` and `gh release`, which this repo's settings deny. The commands are in the report.
+  - No commits.

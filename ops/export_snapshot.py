@@ -22,6 +22,10 @@ and nothing is written to --out:
 6. Builds the NDJSON files and MANIFEST.json in a temporary directory beside
    --out, then renames it into place.
 
+Withdrawn 2026-11: only the OONI table is exported. The ACLED-derived and Google
+Transparency exports are refused (check_static), and the manifest no longer carries
+their attribution or the finding anchors.
+
 Standard library only. Every query goes through run_bq(), which tests replace.
 """
 
@@ -44,15 +48,9 @@ from pathlib import Path
 
 # --- Finding windows ---------------------------------------------------------
 
-# Anchor weeks of the curated findings (CLIO weeks start on Saturday). To add a
-# finding window, add its week_start_date here; everything else follows.
-FINDING_ANCHORS = (
-    "2024-06-22",
-    "2022-08-06",
-    "2008-01-19",
-    "2023-07-15",
-    "2025-06-21",
-)
+# Withdrawn 2026-11: ACLED-derived finding windows removed; the CFE v2 rebuild uses OONI only.
+# (Was: the anchor weeks of the curated findings, CLIO weeks starting on Saturday.)
+FINDING_ANCHORS: tuple[str, ...] = ()
 WEEKS_BEFORE = 12
 WEEKS_AFTER = 4
 WINDOW_WEEKS = WEEKS_BEFORE + 1 + WEEKS_AFTER
@@ -370,7 +368,8 @@ class Export:
     check: Callable[[list[dict]], None]
 
 
-EXPORTS = (
+# Every export this script was written for, kept for the record. Only EXPORTS (below) runs.
+ALL_EXPORTS = (
     Export(
         file="regime_weeks.ndjson",
         source_table="intelligence.acled_pressure_regimes",
@@ -410,10 +409,25 @@ EXPORTS = (
 )
 
 ACLED_FILES = ("regime_weeks.ndjson", "acled_signal_context.ndjson")
+GOOGLE_FILES = ("google_transparency_requests.ndjson",)
+
+# Withdrawn 2026-11: ACLED-derived data (the regime table and the signal context) and Google
+# Transparency data are no longer exported, and their attribution is no longer written.
+# check_static refuses any of these files.
+WITHDRAWN_FILES = ACLED_FILES + GOOGLE_FILES
+WITHDRAWN_SOURCES = ("acled", "google_transparency")
+WITHDRAWN_REASON = (
+    "ACLED-derived and Google Transparency data withdrawn 2026-11; "
+    "the CFE v2 rebuild uses OONI only"
+)
+
+EXPORTS = tuple(e for e in ALL_EXPORTS if e.file not in WITHDRAWN_FILES)
 
 
-def attribution(acled_access_date: str) -> dict:
-    return {
+def attribution(acled_access_date: str | None = None) -> dict:
+    """Attribution for the published sources only (OONI). The withdrawn entries stay below
+    for the record and are filtered out; acled_access_date is no longer written."""
+    full = {
         "acled": {
             "name": "Armed Conflict Location & Event Data (ACLED)",
             "licence": "Contractual licence (ACLED terms of use); non-commercial use",
@@ -440,6 +454,7 @@ def attribution(acled_access_date: str) -> dict:
             "files": ["google_transparency_requests.ndjson"],
         },
     }
+    return {k: v for k, v in full.items() if k not in WITHDRAWN_SOURCES}
 
 
 # --- Static checks -----------------------------------------------------------
@@ -456,6 +471,12 @@ def denied_term(text: str) -> str | None:
 
 
 def check_static(exports: Sequence[Export]) -> None:
+    for export in exports:
+        if export.file in WITHDRAWN_FILES:
+            raise ExportError(
+                f"withdrawn: {export.file} ({export.source_table}) is no longer exported "
+                f"({WITHDRAWN_REASON})"
+            )
     for anchor in anchor_dates():
         if anchor.weekday() != 5:
             raise ExportError(f"finding anchor {anchor} is not a Saturday")
@@ -774,7 +795,7 @@ def _sha256(path: Path) -> str:
 
 def export_snapshot(
     out: Path,
-    acled_access_date: str,
+    acled_access_date: str | None,
     snapshot_version: str,
     dry_run: bool,
     runner: Runner,
@@ -824,12 +845,13 @@ def export_snapshot(
             "exported_at": utc_now(),
             "tables": tables,
             "synthetic_audit": audit,
-            "finding_anchors": {
-                "anchors": list(FINDING_ANCHORS),
-                "weeks_before": WEEKS_BEFORE,
-                "weeks_after": WEEKS_AFTER,
-                "rule": WINDOW_RULE,
-            },
+            # Withdrawn 2026-11: the ACLED-derived finding windows are no longer written.
+            # "finding_anchors": {
+            #     "anchors": list(FINDING_ANCHORS),
+            #     "weeks_before": WEEKS_BEFORE,
+            #     "weeks_after": WEEKS_AFTER,
+            #     "rule": WINDOW_RULE,
+            # },
             "attribution": attribution(acled_access_date),
         }
         (tmp / "MANIFEST.json").write_text(
@@ -874,8 +896,10 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     )
     parser.add_argument("--out", required=True, type=Path,
                         help="output directory; must not exist or be empty")
-    parser.add_argument("--acled-access-date", required=True, type=_iso_date,
-                        help="date the ACLED export was obtained (YYYY-MM-DD)")
+    # Withdrawn 2026-11: no longer required and no longer written to the manifest; still
+    # validated when given, so an old command line fails loudly on a bad date.
+    parser.add_argument("--acled-access-date", required=False, default=None, type=_iso_date,
+                        help="withdrawn 2026-11: ignored; ACLED attribution is no longer written")
     parser.add_argument("--snapshot-version", type=_snapshot_version, default=None,
                         help="default: today's UTC date plus '.1'")
     parser.add_argument("--dry-run", action="store_true",

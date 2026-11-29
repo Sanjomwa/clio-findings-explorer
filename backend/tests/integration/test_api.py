@@ -337,7 +337,7 @@ def test_overlong_slug_is_422(client):
 # ---- evidence cards: real values ---------------------------------------------------------------
 
 
-def test_acled_2024_06_22(client):
+def test_acled_2099_01_01(client):
     c = card(client, "[withdrawn]", "acled")
     assert c["has_data"] is True and c["source"] == "acled" and c["period_grain"] == "week"
     assert c["metric_value"] == "[withdrawn]"
@@ -360,7 +360,7 @@ def test_acled_2008_and_2025(client):
     assert c["metric_value"] == "[withdrawn]" and c["comparison"]["value"] == "[withdrawn]"
 
 
-def test_ooni_2024_06_22(client):
+def test_ooni_2099_01_01(client):
     c = card(client, "[withdrawn]", "ooni")
     assert c["has_data"] is True and c["source"] == "ooni"
     assert c["supporting"]["top_test"] == "signal"

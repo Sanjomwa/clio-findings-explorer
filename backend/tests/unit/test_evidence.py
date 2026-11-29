@@ -38,7 +38,7 @@ def acled_row(week: date, events: int, fatalities: int = 0) -> dict:
 
 @WITHDRAWN
 def test_acled_series_is_17_weeks_oldest_first_and_median_of_prior_12():
-    anchor = date(2024, 6, 22)
+    anchor = date(2099, 1, 1)
     # Rows deliberately shuffled and including weeks outside the window.
     weeks = [anchor + timedelta(weeks=i) for i in range(-14, 7)]
     rows = [acled_row(w, events=i + "[withdrawn]", fatalities=i) for i, w in enumerate(weeks)]
@@ -78,7 +78,7 @@ def ooni_row(week: date, test: str, z, rate=0.1) -> dict:
     }  # fmt: skip
 
 
-WEEK = date(2024, 6, 22)
+WEEK = date(2099, 1, 1)
 
 
 def test_ooni_top_test_is_highest_z():
@@ -181,7 +181,7 @@ def test_pre_transition_parser(reason, expected):
 
 @WITHDRAWN
 def test_acled_no_earlier_weeks_gives_null_medians_and_comparison():
-    anchor = date(2024, 6, 22)
+    anchor = date(2099, 1, 1)
     rows = [acled_row(anchor, "[withdrawn]", "[withdrawn]"), acled_row(anchor + timedelta(weeks="[withdrawn]"), "[withdrawn]", "[withdrawn]")]
     card = acled_card("s", anchor, rows, "ACLED", V)
     assert card["has_data"] is True

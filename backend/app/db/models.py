@@ -153,7 +153,8 @@ class SnapshotMeta(Base):
 
     version: Mapped[str] = mapped_column(Text, primary_key=True)
     exported_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    acled_access_date: Mapped[date] = mapped_column(Date)
+    # Nullable since 0005 (2026-11): NULL when the manifest has no ACLED attribution.
+    acled_access_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     loaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     manifest: Mapped[dict] = mapped_column(JSONB)
 

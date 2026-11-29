@@ -23,7 +23,7 @@ Read `content/drafts/<slug>.yaml`. If it does not exist, STOP. If `content/findi
 The draft is the finding format (`slug`, `week_start_date`, `iso2`, `position`, `title`, `teaser`, `summary_md`, `published_at`, `caveats`, and the optional `key_phrase`) with a required `citations` list. Check, and STOP on the first failure:
 
 - exactly those ten keys plus, optionally, `key_phrase`, no others (a `sources` key is the old name of `citations`: STOP and say to rename it);
-- `slug` equals `<slug>`; `week_start_date` is an unquoted YAML date `YYYY-MM-DD` (a quoted one, such as `"2022-08-06"`, loads as a string: STOP and say to remove the quotes); `published_at` is an ISO 8601 timestamp with a timezone; `position` is an integer >= 1 not used by another file in `content/findings/`; `iso2` is `KE`;
+- `slug` equals `<slug>`; `week_start_date` is an unquoted YAML date `YYYY-MM-DD` (a quoted one, such as `"[withdrawn]"`, loads as a string: STOP and say to remove the quotes); `published_at` is an ISO 8601 timestamp with a timezone; `position` is an integer >= 1 not used by another file in `content/findings/`; `iso2` is `KE`;
 - `title`, `teaser`, `summary_md` are non-blank strings;
 - `key_phrase`, if present, is a non-blank string and an exact substring of `teaser` (the seed loader enforces the same rule);
 - `caveats` has at least one item, each exactly `{severity, caveat_md}` with severity `limitation` or `do_not_conclude`;

@@ -27,30 +27,7 @@
   "synthetic_flag_columns": [],
   "result": "passed"
  },
- "finding_anchors": {
-  "anchors": [
-   "2024-06-22",
-   "2022-08-06",
-   "2008-01-19",
-   "2023-07-15",
-   "2025-06-21"
-  ],
-  "weeks_before": 12,
-  "weeks_after": 4,
-  "rule": "A window is the anchor week, the 12 weeks before it and the 4 weeks after it (17 weeks, by week_start_date)."
- },
  "attribution": {
-  "acled": {
-   "name": "Armed Conflict Location & Event Data (ACLED)",
-   "licence": "Contractual licence (ACLED terms of use); non-commercial use",
-   "access_date": "2026-03-26",
-   "filter": "Kenya",
-   "manipulation": "Weekly aggregation and classification by CLIO",
-   "files": [
-    "regime_weeks.ndjson",
-    "acled_signal_context.ndjson"
-   ]
-  },
   "ooni": {
    "name": "Open Observatory of Network Interference (OONI)",
    "licence": "CC BY-NC-SA 4.0",
@@ -58,15 +35,6 @@
    "manipulation": "Weekly aggregation by CLIO",
    "files": [
     "ooni_weekly_signals.ndjson"
-   ]
-  },
-  "google_transparency": {
-   "name": "Google Transparency Report",
-   "licence": "Reuse terms not determined",
-   "filter": "Kenya",
-   "manipulation": "Filtered to Kenya. period_date derived by CLIO from the reporting period label.",
-   "files": [
-    "google_transparency_requests.ndjson"
    ]
   }
  }

@@ -97,7 +97,7 @@ export function monthYear(iso: string): string {
   return `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 
-/** "22 June 2024". */
+/** "1 January 2099". */
 export function longDate(iso: string): string {
   return formatDate(parseUtc(iso), true);
 }
@@ -144,7 +144,7 @@ export function capitalise(s: string): string {
 
 const DATE_PREFIX = /^\d[^:]*\d{4}:\s*/;
 
-/** True when the title starts with a date prefix such as "22–28 June 2024: ". */
+/** True when the title starts with a date prefix such as "1–7 January 2099: ". */
 export function hasDatePrefix(title: string): boolean {
   return DATE_PREFIX.test(title);
 }
