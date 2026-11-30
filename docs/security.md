@@ -1,6 +1,6 @@
 # Security: defence in depth
 
-> **Withdrawal layers (November 2026).** No AI tool may interact with the ACLED-derived data, and the Google Transparency data is no longer published. This is enforced in four layers:
+> **Withdrawal layers (November 2026).** No AI tool may interact with the ACLED-derived data, and the Google Transparency data is no longer published. Four layers back this rule; their known gaps are listed below them:
 >
 > 1. **`.claude/settings.json`:**
 >    - `disabledMcpjsonServers: ["findings-explorer-tools"]`;

@@ -1,4 +1,6 @@
-# Demo: the `query_snapshot` MCP tool answers a data question and refuses writes and file reads
+# Demo (withdrawn): the `query_snapshot` MCP tool answered a data question and refused writes and file reads
+
+> **Withdrawn (November 2026).** This is a record of a demo run before the withdrawal. `query_snapshot` now refuses every query, the MCP server is switched off for Claude Code, and the ACLED-derived data the demo queried was withdrawn; CLIO no longer uses ACLED data. Its values are redacted.
 
 **Date:** 2026-10-11
 **Agent:** Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`)

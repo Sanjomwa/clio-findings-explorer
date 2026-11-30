@@ -1,5 +1,7 @@
 # evidence-reviewer
 
+> **Withdrawn (November 2026).** The `evidence-reviewer` now refuses and stops, and `query_snapshot` refuses every query: the ACLED-derived data was withdrawn and CLIO no longer uses ACLED data. The text below describes the subagent before the withdrawal.
+
 A Claude Code subagent that reviews a proposed finding before it is published. Canonical file: [`evidence-reviewer.md`](evidence-reviewer.md). Claude Code loads it from `.claude/agents/evidence-reviewer.md`, which is a copy (the Claude Code docs do not say that symlinked agent files are followed). `backend/tests/unit/test_agent_sync.py` fails if the two differ. Edit the canonical file, then copy it.
 
 ## Its one job

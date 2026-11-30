@@ -1,7 +1,9 @@
 """findings-explorer-tools: read-only MCP server (stdio).
 
 Tool `spec_lookup` reads openapi.yaml at the repository root on every
-call. Tool `query_snapshot` runs one validated read query against the local database.
+call. Tool `query_snapshot` refuses every call while the ACLED-derived data is
+withdrawn (see snapshot_query.py); before the withdrawal it ran one validated read
+query against the local database.
 See mcp-server/README.md.
 """
 

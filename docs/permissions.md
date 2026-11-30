@@ -1,10 +1,13 @@
 # Agent permissions
 
-> **Withdrawn (November 2026).** Coding agents in this repository have no route to the ACLED-derived or Google Transparency data:
+> **Withdrawn (November 2026).** Coding agents in this repository may not reach the ACLED-derived or Google Transparency data, and these measures back that rule:
 >
+> - the withdrawn files are out of the current tree;
 > - the MCP server is disabled in `.claude/settings.json`, and `query_snapshot` is denied and refuses every call;
-> - reading the snapshot, its test fixtures, `content/findings`, `content/drafts` and `docs/reviews` is denied;
+> - Claude Code's Read tool is denied the snapshot, its test fixtures, `content/findings`, `content/drafts` and `docs/reviews`;
 > - `/new-finding` and the `evidence-reviewer` are withdrawn.
+>
+> The gaps: git history still holds earlier revisions of the files, the Read deny rules apply to Grep and Glob only on a best-effort basis, and they do not stop a shell command from reading a file.
 >
 > See [security.md](security.md).
 
@@ -26,7 +29,7 @@ A route's method and path must be in `openapi.yaml` before the router is written
 
 ## MCP server
 
-The project MCP server `findings-explorer-tools` ([mcp-server/README.md](../mcp-server/README.md)) has two tools, both read-only. `spec_lookup` reads `openapi.yaml` and nothing else. `query_snapshot` runs one parser-checked read query against the local snapshot database: a `READ ONLY` transaction, a 5 s timeout, a 200-row cap, and `SET LOCAL ROLE snapshot_reader`, a no-login role with `SELECT` only (the local database user is a superuser, so the role, not the transaction, is what blocks server-file functions). Neither tool writes files. Claude Code asks Sam to approve a project-scoped server before first use.
+The project MCP server `findings-explorer-tools` ([mcp-server/README.md](../mcp-server/README.md)) has two tools, both read-only. `spec_lookup` reads `openapi.yaml` and nothing else. Before the November 2026 withdrawal, `query_snapshot` ran one parser-checked read query against the local snapshot database (it now refuses every call): a `READ ONLY` transaction, a 5 s timeout, a 200-row cap, and `SET LOCAL ROLE snapshot_reader`, a no-login role with `SELECT` only (the local database user is a superuser, so the role, not the transaction, is what blocks server-file functions). Neither tool writes files. Claude Code asks Sam to approve a project-scoped server before first use.
 
 ## Subagent: `evidence-reviewer`
 
