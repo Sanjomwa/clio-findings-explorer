@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment -- whole file skipped, see below */
 // @ts-nocheck -- withdrawn 2026-11: the fixtures' values are replaced with "[withdrawn]".
-// Skipped: "ACLED-derived and Google Transparency data withdrawn 2026-11, pending review".
+// Skipped: "ACLED-derived and Google Transparency data withdrawn 2026-11".
 // The finding page is replaced by the withdrawal notice (src/components/Withdrawn.test.tsx);
 // only the source scan below still runs.
 import { readFileSync, readdirSync } from "node:fs";

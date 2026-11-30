@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: CLIO Findings Explorer API
-  version: 0.8.0
+  version: 0.8.1
   summary: Read-only API for curated Kenya civil-liberties findings.
   description: |
     Contract for the CLIO Findings Explorer backend. This file is hand-authored and is the
@@ -10,6 +10,9 @@ info:
 
     All endpoints are read-only and need no authentication. Data comes from a versioned,
     committed snapshot of CLIO output loaded into Postgres. The API never calls BigQuery.
+
+    v0.8.1 (2026-11-30): ACLED withdrawal is final: CLIO no longer uses ACLED data. Only the
+    `Withdrawn` response description is reworded; no path, parameter or schema changes.
 
     v0.8.0 (2026-11-29): ACLED-derived content and Google Transparency data are withdrawn
     while CLIO's use of ACLED data is reviewed. While withdrawn, `/api/timeline`,
@@ -329,9 +332,9 @@ components:
     Withdrawn:
       description: |
         The data behind this operation is withdrawn: ACLED-derived content (the regime
-        classification, the findings and their evidence) while CLIO's use of ACLED data is
-        reviewed, or Google Transparency data, which is no longer published. `detail` starts
-        with "Withdrawn".
+        classification, the findings and their evidence), which was withdrawn in November 2026
+        and which CLIO no longer uses, or Google Transparency data, which is no longer
+        published. `detail` starts with "Withdrawn".
       content:
         application/json:
           schema:

@@ -11,7 +11,7 @@ from app.evidence.ooni import ooni_card
 V = "9999-01-01.1"
 # The ACLED and Google cards are withdrawn; the OONI and parser tests below keep running.
 WITHDRAWN = pytest.mark.skip(
-    reason="ACLED-derived and Google Transparency data withdrawn 2026-11, pending review"
+    reason="ACLED-derived and Google Transparency data withdrawn 2026-11"
 )
 
 

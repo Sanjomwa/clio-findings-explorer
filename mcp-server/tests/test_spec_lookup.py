@@ -14,7 +14,7 @@ def test_lists_eight_operations():
 
 
 def test_version_matches_contract():
-    assert server.spec_lookup()["version"] == "0.8.0"
+    assert server.spec_lookup()["version"] == "0.8.1"
 
 
 def test_path_filter():

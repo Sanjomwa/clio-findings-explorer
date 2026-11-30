@@ -632,9 +632,9 @@ export interface components {
         };
         /**
          * @description The data behind this operation is withdrawn: ACLED-derived content (the regime
-         *     classification, the findings and their evidence) while CLIO's use of ACLED data is
-         *     reviewed, or Google Transparency data, which is no longer published. `detail` starts
-         *     with "Withdrawn".
+         *     classification, the findings and their evidence), which was withdrawn in November 2026
+         *     and which CLIO no longer uses, or Google Transparency data, which is no longer
+         *     published. `detail` starts with "Withdrawn".
          */
         Withdrawn: {
             headers: {

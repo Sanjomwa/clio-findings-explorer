@@ -42,7 +42,7 @@ EXPECTED_FILES = {
 OONI_FILES = {"ooni_weekly_signals.ndjson"}
 
 WITHDRAWN = unittest.skip(
-    "ACLED-derived and Google Transparency data withdrawn 2026-11, pending review"
+    "ACLED-derived and Google Transparency data withdrawn 2026-11"
 )
 
 

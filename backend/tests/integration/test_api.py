@@ -2,7 +2,7 @@
 import pytest
 
 pytest.skip(
-    "ACLED-derived and Google Transparency data withdrawn 2026-11, pending review",
+    "ACLED-derived and Google Transparency data withdrawn 2026-11",
     allow_module_level=True,
 )
 

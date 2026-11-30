@@ -83,9 +83,9 @@ export default function Shell() {
         </div>
         ) : (
           <div className="sheet">
-            CLIO (Civil Liberties Intelligence Observatory). ACLED-derived content and the weekly findings are
-            withdrawn while CLIO&rsquo;s use of ACLED data is reviewed; Google Transparency data is no longer
-            published. Offline while it&rsquo;s rebuilt on network-measurement data only.
+            CLIO (Civil Liberties Intelligence Observatory). ACLED-derived content and the weekly findings were
+            withdrawn in November 2026, and CLIO no longer uses ACLED data; Google Transparency data is no
+            longer published. Offline while it&rsquo;s rebuilt on network-measurement data only.
           </div>
         )}
       </footer>

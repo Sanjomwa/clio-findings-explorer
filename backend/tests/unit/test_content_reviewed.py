@@ -84,7 +84,7 @@ def finding_problems(findings_dir: Path, reviews_dir: Path) -> list[str]:
 
 
 @pytest.mark.skip(
-    reason="ACLED-derived and Google Transparency data withdrawn 2026-11, pending review"
+    reason="ACLED-derived and Google Transparency data withdrawn 2026-11"
 )
 def test_every_finding_has_a_clean_review():
     problems = finding_problems(REPO_ROOT / "content" / "findings", REPO_ROOT / "docs" / "reviews")
@@ -129,7 +129,7 @@ def test_checker_accepts_a_fixture_without_a_counted_line():
 
 
 @pytest.mark.skip(
-    reason="ACLED-derived and Google Transparency data withdrawn 2026-11, pending review"
+    reason="ACLED-derived and Google Transparency data withdrawn 2026-11"
 )
 def test_every_published_log_has_a_counted_line():
     """The fixtures may lack a Counted line; a published log may not, and it must match its table."""

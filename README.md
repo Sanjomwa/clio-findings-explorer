@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Sanjomwa/clio-findings-explorer/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Sanjomwa/clio-findings-explorer/actions/workflows/ci.yml)
 
-> **Notice (November 2026).** ACLED-derived content and the weekly findings are withdrawn while CLIO's use of ACLED data is reviewed. Google Transparency data is no longer published. The live app is offline while it's rebuilt on network-measurement data only. Values that came from the withdrawn data are shown as `[withdrawn]` in this repository's text, and the code that served them is switched off (`backend/app/config.py`, `frontend/src/lib/flags.ts`).
+> **Notice (November 2026).** ACLED-derived content and the weekly findings were withdrawn in November 2026. CLIO no longer uses ACLED data. Google Transparency data is no longer published. The live app is offline while it's rebuilt on network-measurement data only. Values that came from the withdrawn data are shown as `[withdrawn]` in this repository's text, and the code that served them is switched off (`backend/app/config.py`, `frontend/src/lib/flags.ts`).
 >
 > CLIO today covers Kenya, with Uganda planned (there is no Ugandan data yet). Its findings are confidence-qualified, with "insufficient evidence" allowed as an outcome, and CLIO is moving to separate evidence grades.
 
@@ -27,7 +27,7 @@ Reviewing this project? Try the 2-minute [reader test](docs/reader-test.md) and 
 
 ## The problem
 
-When a government restricts civil liberties, the evidence arrives in pieces with different grains. Conflict-event records (ACLED) describe what happened on the street, network measurements (OONI) describe what happened to internet access, and platform transparency reports (Google) describe what content governments asked to have removed. Each has its own collection method and reliability.
+When a government restricts civil liberties, the evidence arrives in pieces with different grains. Conflict-event records (ACLED) described what happened on the street until CFE withdrew them in November 2026; CLIO no longer uses ACLED data. Network measurements (OONI) describe what happened to internet access, and platform transparency reports (Google) describe what content governments asked to have removed. Each has its own collection method and reliability.
 
 A reader who wants to know whether there was coordinated pressure in a particular week has two options today: correlate three raw datasets by hand, or trust a summary with nothing traceable underneath. This project gives a third: a small set of weeks, each shown with its evidence and a statement of what that evidence does not establish. Details are in [product-spec.md](product-spec.md) §1 and §4.
 
@@ -36,7 +36,7 @@ A reader who wants to know whether there was coordinated pressure in a particula
 The app is read-only and never queries CLIO or BigQuery at runtime. Every number comes from the snapshot in `data/snapshot/`.
 
 - **Ledger (`/`)**: every classified week as one cell, one row per year, coloured by regime state. Weeks with insufficient data are pale. Weeks with a finding are outlined and reachable by keyboard.
-- **Finding page (`/findings/:slug`)**: state and confidence, the week's three family bands, a context strip of the 13 weeks either side, three exhibits (A: ACLED, B: OONI, C: Google), a limits box, and the public sources for real-world statements. An exhibit with no data for the week is still shown and says so.
+- **Finding page (`/findings/:slug`), withdrawn in November 2026**: as published, it showed state and confidence, the week's three family bands, a context strip of the 13 weeks either side, three exhibits (A: ACLED, B: OONI, C: Google; A and C are withdrawn, and CLIO no longer uses ACLED data), a limits box, and the public sources for real-world statements. An exhibit with no data for the week was still shown and said so.
 - **Register (`/findings`)**, **methodology (`/methodology`)** and **about (`/about`)**: the list of findings, how CLIO classifies a week, and what the sources and the project are. Light and dark themes.
 
 [withdrawn]
@@ -69,7 +69,7 @@ Every finding was checked claim by claim by the [`evidence-reviewer`](.claude/ag
 
 One mismatch: the reviewer's own summary line in the finance-bill-2024 log says [withdrawn] VERIFIED and [withdrawn] EXTERNAL, but its 26-row table has [withdrawn] and [withdrawn]. The table is unedited and its count is used here; the log notes the difference. The other four summary lines match their tables. Each published log now also carries a script-computed `Counted:` line under the reviewer's own summary line (added [withdrawn] [withdrawn]; the review itself is unchanged), and a test requires that line in every published log and checks it against the table. The reviewer's summary line is kept as written, so finance-bill-2024 still shows its original [withdrawn] and [withdrawn].
 
-To rerun the review for a finding, start Claude Code from the repository root with the compose stack up and seeded (`docker compose up -d --build`) and a human-written `content/drafts/<slug>.yaml`, then type `/new-finding <slug>`. It needs the database (through the MCP server's `query_snapshot`) and the `evidence-reviewer` subagent, re-reviews the draft and overwrites `docs/reviews/<slug>.md`. A finding that already exists in `content/findings/` makes the command stop at its first step. Then `uv run --directory backend pytest tests/unit/test_content_language.py tests/unit/test_content_reviewed.py -v` checks the language rules and that every finding has a clean log ([agent-capabilities/README.md](agent-capabilities/README.md)). After the first runs, the reviewer's output format got a rule (one verdict word per row, and the counts in the summary line must match the table) because of the nonstandard verdict text and the mismatched summary line; see [docs/ai-workflow-log.md](docs/ai-workflow-log.md).
+(Withdrawn: `/new-finding` and the `evidence-reviewer` now refuse every request, because CLIO no longer uses ACLED data. This paragraph is kept for the record.) To rerun the review for a finding, start Claude Code from the repository root with the compose stack up and seeded (`docker compose up -d --build`) and a human-written `content/drafts/<slug>.yaml`, then type `/new-finding <slug>`. It needs the database (through the MCP server's `query_snapshot`) and the `evidence-reviewer` subagent, re-reviews the draft and overwrites `docs/reviews/<slug>.md`. A finding that already exists in `content/findings/` makes the command stop at its first step. Then `uv run --directory backend pytest tests/unit/test_content_language.py tests/unit/test_content_reviewed.py -v` checks the language rules and that every finding has a clean log ([agent-capabilities/README.md](agent-capabilities/README.md)). After the first runs, the reviewer's output format got a rule (one verdict word per row, and the counts in the summary line must match the table) because of the nonstandard verdict text and the mismatched summary line; see [docs/ai-workflow-log.md](docs/ai-workflow-log.md).
 
 ### Tests
 
@@ -250,7 +250,7 @@ docs/               Process, agent team, CI/CD, deploy, CI, permissions, observa
 
 - **Kenya only, fixed in time.** Weeks start from 11 January 1997 to 14 March 2026. The app does not update, so it says nothing about later weeks.
 - **[withdrawn] of [withdrawn] weeks are [withdrawn] with insufficient data.** For those weeks a [withdrawn] label means CLIO had too little data, not that things were calm.
-- **ACLED is the classifier's own input.** The ACLED card is not independent confirmation of CLIO's label.
+- **ACLED was the classifier's own input (withdrawn).** The ACLED card, while it was published, was not independent confirmation of CLIO's label.
 - **Narrow source windows.** The OONI rows run from 27 May 2023 to 28 June 2025, so earlier findings show no OONI data. Google data is half-yearly, so its card shows a half-year, not a week.
 - **The reviewer is an LLM and was inconsistent across runs.** It gave a summary line that did not match its own table, and wrote a nonstandard verdict text in seven rows, which the clean-review test rejected ([docs/ai-workflow-log.md](docs/ai-workflow-log.md), [withdrawn] [withdrawn]). A format rule was added afterwards. On [withdrawn], three re-reviews of general-election-2022 each stopped on a different point: a causal "because" in a rule statement and an uncited 12-week baseline (both passed on [withdrawn]), then two citations it read as having no URL, although both have one. A script-counted verdict line now catches a summary that disagrees with its table, but the run-to-run variation in verdicts is not solved, and the published general-election-2022 summary still contains that "because" until a clean re-review.
 - **The reader test (spec §9.3) has not been run yet.** Its protocol is ready in docs/reader-test.md, and readers, including peer reviewers, are invited to take it.
@@ -264,7 +264,7 @@ docs/               Process, agent team, CI/CD, deploy, CI, permissions, observa
 
 Open issues, in priority order:
 
-[withdrawn]. A consistent re-review of general-election-2022 and finance-bill-2024 ([#10](https://github.com/Sanjomwa/clio-findings-explorer/issues/10)), because three re-runs on [withdrawn] stopped on different points (see Limitations). The reviewer and workflow fixes are done, and a reworded general-election-2022 draft is ready.
+[withdrawn]. No longer planned: those findings were withdrawn in November 2026 and CLIO no longer uses ACLED data, so they will not be re-reviewed.
 
 Not yet in the tracker (possible next steps, not promises):
 
@@ -299,6 +299,6 @@ MIT. See [LICENSE](LICENSE).
 
 The data in `data/snapshot/` is third-party derived data under its sources' own terms, not MIT: see [data/README.md](data/README.md).
 
-- **ACLED (withdrawn).** The ACLED-derived files (`regime_weeks`, `acled_signal_context`), the findings built on them, and their review logs are withdrawn while CLIO's use of ACLED data is reviewed. They are not served, not loaded, and not available to the repository's AI tools.
+- **ACLED (withdrawn).** The ACLED-derived files (`regime_weeks`, `acled_signal_context`), the findings built on them, and their review logs were withdrawn in November 2026; CLIO no longer uses ACLED data. They are not served, not loaded, and not available to the repository's AI tools.
 - **Google Transparency Report (withdrawn).** Its reuse terms could not be determined, so `google_transparency_requests` is no longer published.
 - **OONI.** `ooni_weekly_signals` stays in the snapshot, under OONI's terms (see data/README.md).

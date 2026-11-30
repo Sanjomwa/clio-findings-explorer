@@ -18,10 +18,11 @@ from sqlglot.errors import SqlglotError
 # Withdrawn 2026-11: ACLED-derived data (regime_weeks, acled_signal_context and what rests on
 # them) must not be reached by AI tools, and Google Transparency data is no longer published.
 # The database holds those tables, so while this is off every query is refused. An environment
-# variable ACLED_CONTENT_ENABLED=1 turns it back on (a future re-review only).
+# variable ACLED_CONTENT_ENABLED=1 turns it on (tests only).
 WITHDRAWN_MESSAGE = (
-    "withdrawn: query_snapshot is disabled while CLIO's use of ACLED data is reviewed; "
-    "ACLED-derived and Google Transparency data are not available to AI tools."
+    "withdrawn: query_snapshot is disabled. ACLED-derived data was withdrawn in November 2026 "
+    "and CLIO no longer uses ACLED data; ACLED-derived and Google Transparency data are not "
+    "available to AI tools."
 )
 
 

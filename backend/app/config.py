@@ -1,16 +1,16 @@
 """Publication flags for the withdrawn sources (2026-11).
 
 ACLED-derived content (the regime classification in `regime_weeks`, `acled_signal_context`, the
-findings and their evidence) is withdrawn while CLIO's use of ACLED data is reviewed. Google
-Transparency data is no longer published. Both flags are off by default; an environment variable
-of the same name set to "1" turns one on (tests and a future re-review only).
+findings and their evidence) was withdrawn in November 2026; CLIO no longer uses ACLED data.
+Google Transparency data is no longer published. Both flags are off by default; an environment
+variable of the same name set to "1" turns one on (tests only).
 """
 
 import os
 
 WITHDRAWN_DETAIL = (
     "Withdrawn: ACLED-derived content (the weekly classification, the findings and their "
-    "evidence) is withdrawn while CLIO's use of ACLED data is reviewed."
+    "evidence) was withdrawn in November 2026. CLIO no longer uses ACLED data."
 )
 GOOGLE_WITHDRAWN_DETAIL = "Withdrawn: Google Transparency data is no longer published."
 
