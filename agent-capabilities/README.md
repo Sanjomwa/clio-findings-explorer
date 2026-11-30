@@ -1,5 +1,7 @@
 # agent-capabilities
 
+> **Withdrawn (November 2026).** `/new-finding` now refuses and stops, and `query_snapshot` refuses every query: the ACLED-derived data was withdrawn and CLIO no longer uses ACLED data. The text below describes the workflow before the withdrawal.
+
 Reusable Claude Code workflows for this repository.
 
 ## `/new-finding <slug>`

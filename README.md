@@ -85,7 +85,7 @@ scripts/test-all.sh
 | Snapshot export, on-call receiver, on-call actor, docs-link, deploy-workflow and security-header tests | 172 | The export, including that it refuses any synthetic-flagged table (fake BigQuery, fixtures only); the webhook receiver; the on-call actor's guards, gates and escalation, with fake `claude`, `docker` and `gh` (no Docker, no model, no network); that every relative link in `AGENTS.md`, `README.md` and `docs/*.md` resolves and every doc is linked from `AGENTS.md`; the deploy input check; the frontend's security headers, CSP hash and API rate limit |
 | Backend unit | 150 | Evidence functions, content language check, schemas, and that every published review log carries a `Counted:` line equal to its table; no database |
 | Backend integration | 158 | Real Postgres 16 with the real snapshot; every response validated against `openapi.yaml`; a traceability test that recomputes every evidence-card number from the snapshot files; and injection strings sent to the slug, country, date and state parameters get 422 or 404, never 500, with row counts unchanged; and every route answers the same for a read-only login (the deployed backend's `cfe_api_reader`), which cannot insert, update, delete or create tables |
-| MCP server | 54 | `spec_lookup` and the read-only `query_snapshot` tool |
+| MCP server | 54 | `spec_lookup` and `query_snapshot` (the server is off for Claude Code since November 2026; `query_snapshot` refuses every query) |
 | Frontend | 104 | Vitest and Testing Library; also checks that only `client.ts` calls `fetch` |
 
 That is 742 tests. All six suites passed in one run of `scripts/test-all.sh` on the submitted code on 25 October 2026 (671 tests at the time); the tests added since then run in CI on every pull request. CI runs the same suites as separate jobs on every push to `main` and every pull request ([CI runs](https://github.com/Sanjomwa/clio-findings-explorer/actions/workflows/ci.yml)), so `scripts/test-all.sh` is not part of CI. See [docs/ci.md](docs/ci.md).
@@ -208,7 +208,7 @@ flowchart LR
 | `evidence-reviewer` subagent | Read-only claim-by-claim checker of finding drafts |
 | On-call agent | Wakes on the alert, diagnoses with a pinned model, runs one allow-listed service action, verifies, reports or escalates |
 
-Tools and guards: [`/new-finding`](.claude/commands/new-finding.md) is the only way to add a finding; the MCP server's `spec_lookup` and `query_snapshot` tools ([mcp-server/README.md](mcp-server/README.md)); and two hooks ([agent-hooks/README.md](agent-hooks/README.md)): `block-autonomous-git` blocks git writes and `spec-first-guard` blocks a route that is not in `openapi.yaml`.
+Tools and guards: [`/new-finding`](.claude/commands/new-finding.md) was the only way to add a finding and is now withdrawn; the MCP server's `spec_lookup` and `query_snapshot` tools ([mcp-server/README.md](mcp-server/README.md)), where the server is switched off for Claude Code and `query_snapshot` has refused every query since the November 2026 withdrawal; and two hooks ([agent-hooks/README.md](agent-hooks/README.md)): `block-autonomous-git` blocks git writes and `spec-first-guard` blocks a route that is not in `openapi.yaml`.
 
 Work flows: issue → prompt → Claude Code report → review → Sam's commit. Each agent reads its issue first and comments on it when done.
 
@@ -299,6 +299,6 @@ MIT. See [LICENSE](LICENSE).
 
 The data in `data/snapshot/` is third-party derived data under its sources' own terms, not MIT: see [data/README.md](data/README.md).
 
-- **ACLED (withdrawn).** The ACLED-derived files (`regime_weeks`, `acled_signal_context`), the findings built on them, and their review logs were withdrawn in November 2026; CLIO no longer uses ACLED data. They are not served, not loaded, and not available to the repository's AI tools.
+- **ACLED (withdrawn).** The ACLED-derived files (`regime_weeks`, `acled_signal_context`), the findings built on them, and their review logs were withdrawn in November 2026; CLIO no longer uses ACLED data. They are not served or loaded, and they are out of the current tree (git history still holds earlier revisions). For the repository's AI tools, `query_snapshot` refuses every query and Claude Code's settings deny reading the withdrawn paths; see [data/README.md](data/README.md) for the limits of those rules.
 - **Google Transparency Report (withdrawn).** Its reuse terms could not be determined, so `google_transparency_requests` is no longer published.
 - **OONI.** `ooni_weekly_signals` stays in the snapshot, under OONI's terms (see data/README.md).

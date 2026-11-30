@@ -2,7 +2,7 @@
 
 > **Withdrawn (November 2026).** `query_snapshot` refuses every query with `{"error": "withdrawn: ..."}`, before parsing or connecting. ACLED-derived data was withdrawn in November 2026 and CLIO no longer uses ACLED data. It is switched by `ACLED_CONTENT_ENABLED` in `snapshot_query.py`, which is off unless the environment variable is `1`. The server is also turned off for Claude Code (`disabledMcpjsonServers` in `.claude/settings.json`), and the tool is on the permission deny list. The ACLED-derived and Google Transparency tables are withdrawn; see [data/README.md](../data/README.md). The integration tests are skipped with the withdrawal reason; `tests/test_withdrawn.py` covers the refusal.
 
-Two tools in a small, read-only [MCP](https://modelcontextprotocol.io) server over stdio, so a coding agent can look up the API contract instead of guessing it. Python 3.12, the `mcp` SDK (pinned `<2`, because mcp 2.x renamed `FastMCP`), PyYAML, `psycopg` and `sqlglot`. It writes no files; its only network access is the local Postgres in `query_snapshot`.
+Two tools in a small, read-only [MCP](https://modelcontextprotocol.io) server over stdio, so a coding agent can look up the API contract instead of guessing it. Python 3.12, the `mcp` SDK (pinned `<2`, because mcp 2.x renamed `FastMCP`), PyYAML, `psycopg` and `sqlglot`. It writes no files; its only network access is the local Postgres in `query_snapshot` (unused while the tool refuses every query).
 
 ## Tool
 
@@ -14,7 +14,9 @@ Two tools in a small, read-only [MCP](https://modelcontextprotocol.io) server ov
 
 ### `query_snapshot(sql: str)`
 
-Runs one read query against the local seeded database, so an agent can check a data claim instead of asserting it. The result is evidence: quote the exact query with any figure taken from it.
+Withdrawn in November 2026: the tool now refuses every query (see the note at the top). The rest of this section describes how it worked before the withdrawal.
+
+It ran one read query against the local seeded database, so an agent could check a data claim instead of asserting it.
 
 1. **Parse** with `sqlglot` (Postgres dialect). Rejected without touching the database: more than one statement; a top level that is not `SELECT`, a set operation of `SELECT`s, or `WITH ... SELECT`; INSERT, UPDATE, DELETE, MERGE, CREATE, DROP, ALTER, TRUNCATE, COPY, GRANT (and REVOKE, SET, transaction commands, anything parsed as a raw command) anywhere in the tree, including inside CTEs; `SELECT ... INTO`; `FOR UPDATE` / `FOR SHARE`; calls to functions named `pg_*`, `lo_*`, `dblink*`, `query_to_xml*`, `set_config`, or `current_setting` with a second argument (constants `DENIED_*` in `snapshot_query.py`). Text `sqlglot` cannot parse is rejected (fail closed).
 2. **Run** over `FINDINGS_DB_URL` in one transaction: `SET TRANSACTION READ ONLY`, `SET LOCAL statement_timeout = '5s'`, `SET LOCAL ROLE snapshot_reader`, then the query through a server-side cursor (one statement only, bounded memory), then roll back.
@@ -29,7 +31,7 @@ Runs one read query against the local seeded database, so an agent can check a d
 - `snapshot_reader` can still read `pg_catalog` and `information_schema` (Postgres default), and a heavy read within 5 s is allowed.
 - Needs the compose `db` up and seeded; without it the tool returns an `error`.
 
-Data attribution: tables derived from ACLED (Armed Conflict Location & Event Data) are used under ACLED's EULA and Attribution Policy; see [data/README.md](../data/README.md).
+ACLED-derived tables: withdrawn in November 2026, and CLIO no longer uses ACLED data. `query_snapshot` refuses every query; see [data/README.md](../data/README.md).
 
 ## Registration
 
