@@ -972,3 +972,18 @@ A running record of the work coding agents do in this repository, appended after
   - The `openapi.yaml` description that names `finding_anchors` is left for a separate spec PR (Sam's decision).
   - The Actions-artifact and release checks need `gh api` and `gh release`, which this repo's settings deny. The commands are in the report.
   - No commits.
+
+## 2026-11-30: clean-break wording, ACLED is gone for good (prompt V, branch docs/acled-clean-break)
+
+- **Task as given:** CLIO will never use ACLED data again. Replace every "while CLIO's use of ACLED data is reviewed", "pending review" and "re-review" style phrase about ACLED with past-tense, final wording. The spec goes first (v0.8.1), then the runtime messages, agent copies, docs, comments, version strings and `schema.d.ts`. No code deleted; flags and gates stay.
+- **Produced:**
+  - **Spec:** `openapi.yaml` `Withdrawn` description reworded, and a v0.8.1 changelog note added (Sam committed it separately as d3808a4 and bumped `version:`). The v0.8.0 entry is unchanged.
+  - **Skip reason:** one owner-approved script dropped ", pending review" from the exact skip-reason string: 22 replacements in 19 files, 0 in `.github/workflows/ci.yml` (its filter matches "withdrawn 2026-11", which still holds).
+  - **Runtime messages:** `WITHDRAWN_DETAIL` and the flag docstring in `backend/app/config.py`, `WITHDRAWN_MESSAGE` and its comment in `mcp-server/snapshot_query.py`, the `Withdrawn` component and its test, the `Shell` footer banner, and the `flags.ts` comment. Each still starts with "Withdrawn"/"withdrawn:", and the 410 behaviour is unchanged.
+  - **Agent copies:** the refusal paragraph in both `evidence-reviewer` copies and both `/new-finding` copies, kept byte-identical in pairs.
+  - **Docs:** the `README.md` notice, the "ACLED was the classifier's own input" limitation, and the data-sources entry; `mcp-server/README.md`; `AGENTS.md` data rules; `docs/ci.md` (via the script).
+  - **Versions:** `backend/app/main.py`, the `backend/app/schemas.py` docstring and `mcp-server/tests/test_spec_lookup.py` now say 0.8.1; `frontend/src/api/schema.d.ts` regenerated with `npm run gen:api`.
+  - **Method:** files were scanned with digits and regime labels masked. Lines with other digits were cleared for editing by a yes/no script under Sam's one-task exception. Lines that did not qualify were left for Sam, with suggested sentences in the session report.
+- **Verified:** ruff; backend unit tests; MCP tests; ops tests; hook tests; frontend lint, typecheck, tests and build, all passing (counts in the session report). Then a final masked grep for the review-style phrases. Integration tests were not run: no database.
+- **Not done:** `README.md:30`, `README.md:39`, `README.md:267`, `product-spec.md:3` and `data/README.md:3` are left for Sam (digits or a regime label outside the exception). No commits.
+- **Follow-up (prompt W):** README lines 30, 39 and 267 were edited by an owner-approved script (one replacement each). The script printed only counts and the edited lines in masked form. Sam edited `product-spec.md:3` and `data/README.md:3` himself.

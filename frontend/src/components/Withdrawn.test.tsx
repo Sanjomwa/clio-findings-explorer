@@ -28,7 +28,7 @@ describe("withdrawal notice", () => {
     render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: [path] })} />);
     expect(screen.getByRole("heading", { level: 1, name: "Findings withdrawn" })).toBeInTheDocument();
     const main = within(screen.getByRole("main"));
-    expect(main.getByText(/withdrawn while CLIO’s use of ACLED data is reviewed/)).toBeInTheDocument();
+    expect(main.getByText(/were withdrawn in November 2026\. CLIO no longer uses ACLED data\./)).toBeInTheDocument();
     expect(main.getByText(/rebuilt on network-measurement data only/)).toBeInTheDocument();
     expect(timeline).not.toHaveBeenCalled();
     expect(findings).not.toHaveBeenCalled();

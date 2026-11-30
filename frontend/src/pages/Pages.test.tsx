@@ -59,7 +59,7 @@ function renderAt(path: string) {
 
 afterEach(() => vi.restoreAllMocks());
 
-// Skipped: "ACLED-derived and Google Transparency data withdrawn 2026-11, pending review".
+// Skipped: "ACLED-derived and Google Transparency data withdrawn 2026-11".
 describe.skip("/findings", () => {
   it("shows the count and the list in API order", async () => {
     vi.spyOn(client, "listFindings").mockResolvedValue({ findings: FINDINGS } as client.FindingList);
@@ -109,7 +109,7 @@ describe("/methodology", () => {
   });
 });
 
-// Skipped: "ACLED-derived and Google Transparency data withdrawn 2026-11, pending review".
+// Skipped: "ACLED-derived and Google Transparency data withdrawn 2026-11".
 // (Its fixture rows carry snapshot row counts.)
 describe.skip("/about", () => {
   it("has the sections, no Built with, and the snapshot rows with SQL", async () => {

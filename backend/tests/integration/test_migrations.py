@@ -55,7 +55,7 @@ def _grants(engine):
 
 
 @pytest.mark.skip(
-    reason="ACLED-derived and Google Transparency data withdrawn 2026-11, pending review"
+    reason="ACLED-derived and Google Transparency data withdrawn 2026-11"
 )
 def test_snapshot_reader_role(seeded_engine):
     import pytest

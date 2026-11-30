@@ -1,4 +1,4 @@
-"""Pydantic v2 response models mirroring the schemas in openapi.yaml (v0.8.0)."""
+"""Pydantic v2 response models mirroring the schemas in openapi.yaml (v0.8.1)."""
 
 from datetime import date, datetime
 from typing import Literal

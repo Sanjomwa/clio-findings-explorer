@@ -72,7 +72,7 @@ describe("insufficient data", () => {
   });
 });
 
-// Skipped: "ACLED-derived and Google Transparency data withdrawn 2026-11, pending review".
+// Skipped: "ACLED-derived and Google Transparency data withdrawn 2026-11".
 describe.skip("words and titles", () => {
   it("spells out one to nine", () => {
     expect(numberWord(5)).toBe("five");

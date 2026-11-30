@@ -23,7 +23,7 @@ describe("paragraphs", () => {
   });
 });
 
-// Skipped: "ACLED-derived and Google Transparency data withdrawn 2026-11, pending review".
+// Skipped: "ACLED-derived and Google Transparency data withdrawn 2026-11".
 describe.skip("splitKeyPhrase", () => {
   const teaser = "The week read [withdrawn] with [withdrawn] confidence, as it happened.";
   it("splits around an exact substring", () => {
@@ -95,7 +95,7 @@ describe("bandCode", () => {
   });
 });
 
-// Skipped: "ACLED-derived and Google Transparency data withdrawn 2026-11, pending review".
+// Skipped: "ACLED-derived and Google Transparency data withdrawn 2026-11".
 describe.skip("state wording", () => {
   it("gives the spec sentence only for [withdrawn] with usable data", () => {
     expect(stableSentence({ regime_state: ("[withdrawn]" as never), confidence_level: ("[withdrawn]" as never) })).toMatch(/^STABLE: no regime rule/);

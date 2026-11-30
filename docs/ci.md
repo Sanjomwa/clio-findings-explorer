@@ -4,7 +4,7 @@
 >
 > - The **integration** job's MCP step accepts only skips that carry the withdrawal reason (`withdrawn 2026-11`); any other skip still fails.
 > - **compose-smoke** no longer prints `/api/health` to the log. It checks that `/api/timeline` answers 410 `Withdrawn` and that `row_counts` lists no withdrawn table. The classified-week count check is retired.
-> - Tests that depend on the withdrawn data are skipped with the reason `ACLED-derived and Google Transparency data withdrawn 2026-11, pending review`.
+> - Tests that depend on the withdrawn data are skipped with the reason `ACLED-derived and Google Transparency data withdrawn 2026-11`.
 
 For the whole pipeline, from pull request to production, see [ci-cd.md](ci-cd.md). This page is the job-level detail.
 
