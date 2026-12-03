@@ -21,35 +21,35 @@ describe("grid position", () => {
     expect(gridRow("1997-01-11", 1997)).toBe(0);
     expect(gridColumn("1997-01-11")).toBe(1);
   });
-  it("puts 2024-06-22 in column 24 (leap year, day 173)", () => {
-    expect(dayOfYear(parseUtc("2024-06-22"))).toBe(173);
-    expect(gridColumn("2024-06-22")).toBe(24);
+  it("puts 2024-04-20 in column 15 (leap year, day 110)", () => {
+    expect(dayOfYear(parseUtc("2024-04-20"))).toBe(110);
+    expect(gridColumn("2024-04-20")).toBe(15);
   });
   it("never exceeds column 52", () => {
     expect(gridColumn("2024-12-31")).toBe(52);
     expect(gridColumn("2025-12-31")).toBe(52);
   });
   it("parses as UTC regardless of the local zone", () => {
-    expect(parseUtc("2024-06-22").toISOString()).toBe("2024-06-22T00:00:00.000Z");
+    expect(parseUtc("2024-04-20").toISOString()).toBe("2024-04-20T00:00:00.000Z");
   });
 });
 
 describe("labels", () => {
   it("builds the record id", () => {
-    expect(recId("2024-06-22")).toBe("KE·2024·W25");
+    expect(recId("2024-04-20")).toBe("KE·2024·W16");
     expect(recId("1997-01-11")).toBe("KE·1997·W02");
   });
   it("formats a same-month range short", () => {
-    expect(range("2024-06-22")).toBe("22–28 Jun 2024");
+    expect(range("2024-04-20")).toBe("20–26 Apr 2024");
   });
   it("formats a range crossing a month in long form", () => {
-    expect(range("2024-06-29")).toBe("29 Jun 2024 – 5 Jul 2024");
+    expect(range("2024-04-27")).toBe("27 Apr 2024 – 3 May 2024");
   });
   it("formats a range crossing a year in long form", () => {
     expect(range("2022-12-31")).toBe("31 Dec 2022 – 6 Jan 2023");
   });
   it("gives the abbreviated month and year", () => {
-    expect(monthYear("2024-06-22")).toBe("Jun 2024");
+    expect(monthYear("2024-04-20")).toBe("Apr 2024");
   });
 });
 

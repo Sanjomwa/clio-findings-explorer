@@ -251,8 +251,8 @@ describe.skip("record header and state line", () => {
     const { container } = renderAt();
     await screen.findByRole("heading", { level: 1 });
     const meta = container.querySelector(".meta") as HTMLElement;
-    expect(meta).toHaveTextContent("Record KE·2024·W25");
-    expect(meta).toHaveTextContent("Week 22–28 Jun 2024");
+    expect(meta).toHaveTextContent("Record KE·2024·W16");
+    expect(meta).toHaveTextContent("Week 20–26 Apr 2024");
     expect(meta).toHaveTextContent(`Snapshot ${SNAP}`);
     expect(meta).not.toHaveTextContent("Finding 1 of 3");
   });
@@ -369,7 +369,7 @@ describe.skip("context strip", () => {
     const user = userEvent.setup();
     const { container, router } = renderAt();
     const strip = await screen.findByRole("img", { name: /the finding's week is [withdrawn]/ });
-    expect(timeline).toHaveBeenCalledWith({ from: "2024-03-23", to: "2024-09-21" });
+    expect(timeline).toHaveBeenCalledWith({ from: "2024-01-20", to: "2024-07-20" });
     expect(strip.querySelectorAll("rect[data-week]")).toHaveLength(3);
     expect(container.querySelector('rect[data-week="[withdrawn]"]')?.getAttribute("fill")).toBe("var(--st-I)");
     await user.click(container.querySelector('rect[data-week="[withdrawn]"]') as Element);
@@ -401,7 +401,7 @@ describe.skip("exhibits", () => {
     expect(a).toHaveTextContent(
       "ACLED is the classifier's own input, so this is not independent corroboration of the label.",
     );
-    expect(a).toHaveTextContent(`ACLED · week 22–28 Jun 2024 · snapshot ${SNAP}`);
+    expect(a).toHaveTextContent(`ACLED · week 20–26 Apr 2024 · snapshot ${SNAP}`);
     const g = exhibit("google_transparency");
     expect(g).toHaveTextContent("Exhibit C · Google");
     expect(g).toHaveTextContent("January – June 2024");

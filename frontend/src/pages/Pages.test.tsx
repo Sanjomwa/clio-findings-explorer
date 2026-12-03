@@ -18,7 +18,7 @@ const f = (slug: string, title: string): Finding => ({
 });
 
 // API order, deliberately not alphabetical.
-const FINDINGS = [f("zeta", "22–28 June 2024: Zeta"), f("alpha", "22–28 June 2024: Alpha")];
+const FINDINGS = [f("zeta", "20–26 April 2024: Zeta"), f("alpha", "20–26 April 2024: Alpha")];
 
 const METHODOLOGY = {
   snapshot_version: "2026-10-10.1",
