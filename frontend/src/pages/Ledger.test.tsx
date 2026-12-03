@@ -164,7 +164,7 @@ describe.skip("Ledger tooltip", () => {
     await screen.findByRole("img");
     over(container, Number("[withdrawn]"), Number("[withdrawn]")); // [withdrawn]
     const tip = screen.getByRole("tooltip");
-    expect(tip).toHaveTextContent("22–28 Jun 2024");
+    expect(tip).toHaveTextContent("20–26 Apr 2024");
     expect(tip).toHaveTextContent("[withdrawn]");
     expect(tip).toHaveTextContent("High confidence");
     expect(tip).toHaveTextContent("Finding: open ↵");
@@ -177,7 +177,7 @@ describe.skip("Ledger tooltip", () => {
     await screen.findByRole("img");
     over(container, Number("[withdrawn]"), Number("[withdrawn]")); // [withdrawn]
     const tip = screen.getByRole("tooltip");
-    expect(tip).toHaveTextContent("15–21 Jun 2024");
+    expect(tip).toHaveTextContent("13–19 Apr 2024");
     expect(tip).toHaveTextContent("[withdrawn] (insufficient data)");
     expect(tip.textContent).not.toMatch(/confidence|Finding:/);
   });
@@ -188,7 +188,7 @@ describe.skip("Ledger tooltip", () => {
     await screen.findByRole("img");
     over(container, Number("[withdrawn]"), Number("[withdrawn]")); // [withdrawn]
     const tip = screen.getByRole("tooltip");
-    expect(tip).toHaveTextContent("29 Jun 2024 – 5 Jul 2024");
+    expect(tip).toHaveTextContent("27 Apr 2024 – 3 May 2024");
     expect(tip).toHaveTextContent("[withdrawn]");
     expect(tip).toHaveTextContent("Insufficient data");
   });
@@ -216,7 +216,7 @@ describe.skip("Ledger keyboard and navigation", () => {
       if (slug) seen.push(slug);
     }
     expect(seen).toEqual(["july-2023", "finance-bill-2024", "june-july-2025"]);
-    expect(screen.getByRole("tooltip")).toHaveTextContent("21–27 Jun 2025");
+    expect(screen.getByRole("tooltip")).toHaveTextContent("19–25 Apr 2025");
     await userEvent.keyboard("{Enter}");
     await waitFor(() => expect(router.state.location.pathname).toBe("/findings/june-july-2025"));
   });
@@ -251,7 +251,7 @@ describe.skip("Ledger keyboard and navigation", () => {
     mockApi();
     const { router } = renderLedger();
     await screen.findByRole("img");
-    await userEvent.click(screen.getByRole("link", { name: /week of 15 July 2023/ }));
+    await userEvent.click(screen.getByRole("link", { name: /week of 13 May 2023/ }));
     await waitFor(() => expect(router.state.location.pathname).toBe("/findings/july-2023"));
   });
 
@@ -327,10 +327,10 @@ describe.skip("FindingRegister", () => {
   it("shows record id, range, stripped title, teaser and state", () => {
     renderRegister();
     const first = screen.getAllByRole("listitem")[0] as HTMLElement;
-    expect(first).toHaveTextContent("KE·2024·W25");
-    expect(first).toHaveTextContent("22–28 Jun 2024");
+    expect(first).toHaveTextContent("KE·2024·W16");
+    expect(first).toHaveTextContent("20–26 Apr 2024");
     expect(first).toHaveTextContent("Protest and suppression both [withdrawn]");
-    expect(first).not.toHaveTextContent("22–28 June 2024:");
+    expect(first).not.toHaveTextContent("20–26 April 2024:");
     expect(first).toHaveTextContent("Teaser for finance-bill-2024.");
     expect(first.querySelector(".lbl.sm")).toHaveTextContent("[withdrawn]");
   });

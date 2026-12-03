@@ -64,7 +64,7 @@ describe("halfYearLabel and periodLabel", () => {
     expect(halfYearLabel("2022-07-01", "2022-12-31")).toBe("July – December 2022");
   });
   it("says This week for weekly cards", () => {
-    expect(periodLabel({ period_grain: "week", period_start: "2024-06-22", period_end: "2024-06-28" })).toBe(
+    expect(periodLabel({ period_grain: "week", period_start: "2024-04-20", period_end: "2024-04-26" })).toBe(
       "This week",
     );
     expect(periodLabel({ period_grain: "week", period_start: null, period_end: null })).toBe("This week");
@@ -79,10 +79,10 @@ describe("halfYearLabel and periodLabel", () => {
 
 describe("contextRange", () => {
   it("is 91 days either side", () => {
-    expect(contextRange("2024-06-22")).toEqual({ from: "2024-03-23", to: "2024-09-21" });
+    expect(contextRange("2024-04-20")).toEqual({ from: "2024-01-20", to: "2024-07-20" });
   });
   it("crosses a year boundary", () => {
-    expect(contextRange("2008-01-19")).toEqual({ from: "2007-10-20", to: "2008-04-19" });
+    expect(contextRange("2008-03-22")).toEqual({ from: "2007-12-22", to: "2008-06-21" });
   });
 });
 

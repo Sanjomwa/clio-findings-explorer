@@ -74,7 +74,7 @@ export function formatDate(d: Date, long = false): string {
   return `${d.getUTCDate()} ${(long ? MONTHS_LONG : MONTHS)[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 
-/** Saturday-to-Friday range: "22–28 Jun 2024", or the long form across a month or year. */
+/** Saturday-to-Friday range: "20–26 Apr 2024", or the long form across a month or year. */
 export function range(iso: string): string {
   const a = parseUtc(iso);
   const b = addDays(a, 6);
@@ -84,7 +84,7 @@ export function range(iso: string): string {
   return `${formatDate(a)} – ${formatDate(b)}`;
 }
 
-/** Record id, e.g. KE·2024·W25. */
+/** Record id, e.g. KE·2024·W16. */
 export function recId(iso: string, country = "KE"): string {
   const d = parseUtc(iso);
   const n = Math.floor(dayOfYear(d) / 7) + 1;
