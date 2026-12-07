@@ -1024,3 +1024,27 @@ A running record of the work coding agents do in this repository, appended after
 - **Verified:** `npm ci`; `npm audit` 0 vulnerabilities (10 before: 1 critical, 9 moderate); the CI gate `npm audit --omit=dev --audit-level=high` 0; `npm run gen:api` with no diff; typecheck, lint (no new findings), tests (9 files passed, 1 skipped; 47 passed, 62 skipped by the existing withdrawal `describe.skip` blocks) and build all pass. Node 24, npm 11 locally.
 - **Hook check:** both hooks read named keys with `.get()` / indexing and never compare the key set, and neither reads MCP server details (their matchers are `Bash` and `Write|Edit|MultiEdit`): tolerant. Nothing in `agent-hooks/` changed.
 - **Not done:** no commits. `gh api` was not used; advisory data comes from `npm audit --json`.
+
+## 2026-12-07: apply ten Dependabot updates in one change, plus one docs date (prompt AC, branch chore/deps-catchup)
+
+- **Task as given:** apply Dependabot PRs #42 to #50 and #56 together, because their branches are behind `main` and share lock files. That is setup-uv, codeql-action init and analyze, alembic, ruff, fastapi, @vitejs/plugin-react, @testing-library/user-event, vite and the nginx image. Leave out the Python 3.15 image PRs #40 and #41. Change the Dependabot date in `docs/security.md`.
+- **Mapping:** each PR was matched to its `origin/dependabot/...` branch by the branch's latest commit. Two had been rebased since the prompt's table was written: #42 is now vite 8.3.5 to **8.4.1** (the table said 8.3.8; the branch is still named `vite-8.3.8`), and #45 is now @vitejs/plugin-react 6.1.2 to **6.3.1** (the table said 6.3.0). Following the prompt's rule that the latest commit counts, 8.4.1 and 6.3.1 were applied.
+- **Produced:**
+  - Workflows: `ci.yml` has six `astral-sh/setup-uv` lines at `1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0`. `codeql.yml` has init and analyze at `915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5`. These are the changed lines from Dependabot's diffs, compared line for line.
+  - `frontend/Dockerfile`: `nginx:1.31-alpine`.
+  - `backend/uv.lock`: `uv lock --upgrade-package alembic==1.20.1 --upgrade-package fastapi==0.165.0 --upgrade-package ruff==0.17.6`. The changed lines equal the union of the three Dependabot lock diffs, except that local uv 0.11.25 keeps `revision = 3` (Dependabot writes 5). fastapi 0.165.0 now lists `anyio` (already locked, version unchanged) as a direct dependency.
+  - `backend/pyproject.toml` is unchanged. Its style leaves alembic and ruff unpinned and gives fastapi a lower bound only (`>=0.143.0`), and Dependabot's own PRs changed only the lock.
+  - `frontend/package.json` and `package-lock.json`: `npm install --save-dev --save-exact vite@8.4.1 @vitejs/plugin-react@6.3.1 @testing-library/user-event@14.6.9`. The `cross-spawn` 7.1.1 override is kept. The lock's package entries equal the union of the three Dependabot branches, each compared against its own merge base: rolldown and its platform bindings 1.2.14 to 1.3.4 (plus the new `@rolldown/binding-wasm32-wasi`), `@oxc-project/types` 0.160.0, `postcss` 8.5.34, `source-map-js` 1.3.0, the new `napi-windows-process-start-time` 0.1.0, and `@rolldown/pluginutils` 1.1.1.
+  - `docs/security.md`: "0 open on 9 Nov" became "0 open on 7 Dec 2026". The figure is Sam's and was not checked here, because `gh api` is not allowed.
+- **Verified:**
+  - Ruff 0.17.6 `check` passes on `backend mcp-server agent-hooks ops` and in `backend/`. `ruff format --check` reports the same 31 files (13 in `backend/`) with identical diffs as the 0.17.3 baseline taken before the lock change, so the bump brings no new findings. That drift already existed, and CI does not run `format --check`.
+  - Backend unit: 128 passed, 14 skipped.
+  - MCP: 52 passed, 1 skipped (withdrawal).
+  - Ops: 181 OK, 13 skipped, including `test_docs_links` 8 OK.
+  - Hooks: 104 OK.
+  - Frontend: `npm ci`; `npm audit` 0; the CI gate `npm audit --omit=dev --audit-level=high` 0; `gen:api` with no diff; typecheck, lint, tests (47 passed, 62 skipped) and build all exit 0, with vite 8.4.1. These ran on Node 24 and npm 11 locally. CI and the Docker build use Node 22, which the `engines.node` ranges of vite 8.4.1, rolldown 1.3.4 and plugin-react 6.3.1 (`^20.19.0 || >=22.12.0`) accept.
+  - The CI `audit` job's `uv export ... | uvx pip-audit@2.10.1 -r /dev/stdin --require-hashes --disable-pip` found no known vulnerabilities for either `backend` or `mcp-server`.
+- **Not run locally:** the nginx 1.31 image, the integration tests and actionlint all need Docker or the database. CI covers them through `compose-smoke`, `integration` and the workflow lint.
+- **Left for Sam:** the CI lint pin `uvx ruff@0.17.3` (`ci.yml:33`, `AGENTS.md:89`, `docs/ci.md:19`) now lags `backend/uv.lock` (0.17.6). `docs/ci.md:32` says CI pins "0.17.3, the version in `backend/uv.lock`", which is no longer true. These were outside the prompt's list and were not changed. `mcp-server/` locks none of alembic, fastapi or ruff.
+- **Follow-up (prompt AC2):** Sam accepted vite 8.4.1 and plugin-react 6.3.1. The CI lint pin moved from `ruff@0.17.3` to `ruff@0.17.6` in `ci.yml:33`, `AGENTS.md:89` and `docs/ci.md:19`, and the `docs/ci.md:32` sentence now says 0.17.6. `uvx ruff@0.17.6 check backend mcp-server agent-hooks ops` passes, as does `test_docs_links`. The item above is resolved.
+- **Not done:** no commits, no Docker, no Python base image changed.
