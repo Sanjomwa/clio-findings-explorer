@@ -55,7 +55,7 @@ The site holds no user accounts, no personal data and no payments. What matters 
 |---|---|---|
 | Required checks on `main` | An unreviewed or red change reaching `main` | Ruleset "Protect main": pull request required; 11 required checks (8 CI jobs, 3 CodeQL scans); deletions and force pushes blocked; no bypass list; 0 approvals, so the checks are the gate ([ci-cd.md](ci-cd.md#gates)) |
 | Code scanning (#34) | Known vulnerability patterns in Python, TypeScript and the workflows | CodeQL on every pull request, on `main` and weekly; the check fails at High or higher (a repository setting, [ci.md](ci.md#codeql)) |
-| Dependency checks | Known-vulnerable libraries | `pip-audit` (hash-locked) and `npm audit --audit-level=high` fail CI; Dependabot alerts on (0 open on 9 Nov), security updates off by choice; weekly Dependabot version updates, majors by hand ([ci.md](ci.md#dependabot)) |
+| Dependency checks | Known-vulnerable libraries | `pip-audit` (hash-locked) and `npm audit --audit-level=high` fail CI; Dependabot alerts on (0 open on 7 Dec 2026), security updates off by choice; weekly Dependabot version updates, majors by hand ([ci.md](ci.md#dependabot)) |
 | Secret scanning | A credential committed by mistake | GitHub secret scanning with push protection |
 | Pinned, minimal CI | A compromised action tag, over-broad tokens | Every action pinned to a full commit SHA; `contents: read` by default ([ci-cd.md](ci-cd.md#supply-chain)) |
 | Keyless deploys | Long-lived cloud keys leaking | Workload Identity Federation, restricted to this repository; no key files; database URLs only in Secret Manager ([deploy.md](deploy.md)) |
